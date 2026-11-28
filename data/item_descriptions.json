@@ -1,0 +1,13 @@
+{
+  "items": [
+    {
+      "id": 3554,
+      "nome": "steel boots",
+      "peso_oz": 29.0,
+      "protecoes": {
+        "physical": 2
+      },
+      "fonte": "descrição de jogo fornecida pelo mantenedor"
+    }
+  ]
+}
