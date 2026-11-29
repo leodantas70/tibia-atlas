@@ -9,9 +9,13 @@ mescla dados que não existem nos arquivos do cliente (peso, proteções e baús
 from __future__ import annotations
 
 import argparse
+import base64
+import datetime as dt
 import hashlib
 import json
 import re
+import struct
+import zlib
 from pathlib import Path
 
 
@@ -48,6 +52,64 @@ def fingerprints(assets: Path) -> list[dict]:
     return result
 
 
+def png_chunk(kind: bytes, payload: bytes) -> bytes:
+    body = kind + payload
+    return struct.pack(">I", len(payload)) + body + struct.pack(">I", zlib.crc32(body))
+
+
+def automap_png(colors: bytes) -> str:
+    """Render the client's color[x][y] byte matrix as an indexed PNG."""
+    if len(colors) != 256 * 256:
+        raise ValueError("Bloco de cores do Automap deve ter 65536 bytes")
+    palette = bytearray()
+    for color in range(256):
+        if color == 0:
+            palette.extend((0, 0, 0))
+        else:
+            palette.extend(((color // 36) % 6 * 51, (color // 6) % 6 * 51, color % 6 * 51))
+    scanlines = bytearray()
+    for y in range(256):
+        scanlines.append(0)
+        scanlines.extend(colors[x * 256 + y] for x in range(256))
+    signature = b"\x89PNG\r\n\x1a\n"
+    ihdr = struct.pack(">IIBBBBB", 256, 256, 8, 3, 0, 0, 0)
+    png = (
+        signature
+        + png_chunk(b"IHDR", ihdr)
+        + png_chunk(b"PLTE", bytes(palette))
+        + png_chunk(b"IDAT", zlib.compress(bytes(scanlines), 9))
+        + png_chunk(b"IEND", b"")
+    )
+    return base64.b64encode(png).decode("ascii")
+
+
+def load_client_automap(automap: Path) -> tuple[list[list], dict]:
+    blocks = []
+    digest = hashlib.sha256()
+    pattern = re.compile(r"^(\d{3})(\d{3})(\d{2})\.map$", re.I)
+    for path in sorted(automap.glob("*.map")):
+        match = pattern.match(path.name)
+        if not match:
+            continue
+        raw = path.read_bytes()
+        if len(raw) < 256 * 256 * 2:
+            continue
+        x, y, z = map(int, match.groups())
+        digest.update(path.name.encode("ascii"))
+        digest.update(raw[: 256 * 256 * 2])
+        blocks.append([x, y, z, automap_png(raw[: 256 * 256])])
+    if not blocks:
+        raise RuntimeError(f"Nenhum bloco .map válido encontrado em {automap}")
+    floors = sorted({block[2] for block in blocks})
+    return blocks, {
+        "fonte": "Automap/*.map (arquivos efetivamente usados pelo Tibia.exe)",
+        "sha256": digest.hexdigest(),
+        "blocos": len(blocks),
+        "andares": floors,
+        "verificado_em": dt.date.today().isoformat(),
+    }
+
+
 def patch_javascript(html: str) -> str:
     replacements = [
         (
@@ -79,8 +141,24 @@ def patch_javascript(html: str) -> str:
             "function quests(){return `<div class=\"panel\"><h2>Quests e recompensas confirmadas</h2><p class=\"muted\">Somente baús documentados; questnav.ofnv contém rotas, não recompensas.</p>${D.quests.map(q=>`<div class=\"section\"><h3>${esc(q.nome)}</h3>${q.coordenada?`<p>${q.coordenada.join(', ')} ${mapLink(...q.coordenada)}</p>`:''}${table(['Recompensa','Quantidade'],(q.recompensas||[]).map(r=>[r.id?(spr('i'+r.id)+iLink(r.id)):esc(r.nome),r.quantidade||1]))}${q.notas?`<p>${esc(q.notas)}</p>`:''}<small class=\"muted\">Fonte: ${esc(q.fonte||'não informada')}</small></div>`).join('')}</div>`}\nfunction bosses(){return `",
         ),
         (
-            "Tibia Atlas v1.1",
             "Tibia Atlas v1.2",
+            "Tibia Atlas v1.3",
+        ),
+        (
+            "let M=null;const chunks=new Map(D.mapas.map",
+            "let M=null;const mapFloors=[...new Set(D.mapas.map(a=>a[2]))].sort((a,b)=>a-b),chunks=new Map(D.mapas.map",
+        ),
+        (
+            "${Array.from({length:16},(_,i)=>`<option value=\"${i}\">${i}</option>`).join('')}",
+            "${mapFloors.map(z=>`<option value=\"${z}\">${z}</option>`).join('')}",
+        ),
+        (
+            "Minimapa original:",
+            "Minimapa efetivamente usado pelo Tibia.exe:",
+        ),
+        (
+            "dados do pacote Assets",
+            "dados de Assets e Automap",
         ),
     ]
     for old, new in replacements:
@@ -95,6 +173,7 @@ def patch_javascript(html: str) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--assets", type=Path, required=True)
+    parser.add_argument("--automap", type=Path, required=True)
     parser.add_argument("--html", type=Path, required=True)
     parser.add_argument("--descriptions", type=Path, required=True)
     parser.add_argument("--quests", type=Path, required=True)
@@ -123,6 +202,7 @@ def main() -> None:
         item["descricao_fonte"] = extra.get("fonte", "complemento confirmado")
 
     data["quests"] = load_json(args.quests, {"quests": []}).get("quests", [])
+    data["mapas"], data["mapa_fonte"] = load_client_automap(args.automap)
     hashes = fingerprints(args.assets)
     data["asset_fingerprints"] = hashes
     data["arquivos"] = [[row["arquivo"], row["bytes"]] for row in hashes]
@@ -135,6 +215,7 @@ def main() -> None:
     print(f"Corpos removidos da aba Itens: {removed}")
     print(f"Descrições complementares: {len(descriptions)}; quests confirmadas: {len(data['quests'])}")
     print(f"Assets registrados: {len(hashes)}")
+    print(f"Automap do Tibia.exe: {len(data['mapas'])} blocos, andares {data['mapa_fonte']['andares']}")
 
 
 if __name__ == "__main__":
