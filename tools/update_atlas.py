@@ -141,8 +141,8 @@ def patch_javascript(html: str) -> str:
             "function quests(){return `<div class=\"panel\"><h2>Quests e recompensas confirmadas</h2><p class=\"muted\">Somente baús documentados; questnav.ofnv contém rotas, não recompensas.</p>${D.quests.map(q=>`<div class=\"section\"><h3>${esc(q.nome)}</h3>${q.coordenada?`<p>${q.coordenada.join(', ')} ${mapLink(...q.coordenada)}</p>`:''}${table(['Recompensa','Quantidade'],(q.recompensas||[]).map(r=>[r.id?(spr('i'+r.id)+iLink(r.id)):esc(r.nome),r.quantidade||1]))}${q.notas?`<p>${esc(q.notas)}</p>`:''}<small class=\"muted\">Fonte: ${esc(q.fonte||'não informada')}</small></div>`).join('')}</div>`}\nfunction bosses(){return `",
         ),
         (
-            "Tibia Atlas v1.2",
             "Tibia Atlas v1.3",
+            "Tibia Atlas v1.4",
         ),
         (
             "let M=null;const chunks=new Map(D.mapas.map",
@@ -159,6 +159,26 @@ def patch_javascript(html: str) -> str:
         (
             "dados do pacote Assets",
             "dados de Assets e Automap",
+        ),
+        (
+            ".toolbar input[type=search]{flex:1;min-width:200px}",
+            ".toolbar input[type=search]{flex:1;min-width:200px}.toolbar input[type=number]{width:108px}",
+        ),
+        (
+            "let tab='creatures',q='',page=0,sel=0,sort='name',lastMap=null;",
+            "let tab='creatures',q='',page=0,sel=0,sort='name',lastMap=null,creatureFilters={hpMin:'',hpMax:'',xpMin:'',xpMax:''};",
+        ),
+        (
+            "let opt=tab==='creatures'?'<select id=\"sort\"><option value=\"name\">Nome A–Z</option><option value=\"hp\">Maior vida</option><option value=\"xp\">Maior XP</option></select>'",
+            "let opt=tab==='creatures'?'<select id=\"sort\"><option value=\"name\">Nome A–Z</option><option value=\"hp\">Maior vida</option><option value=\"xp\">Maior XP</option></select><input id=\"hpMin\" type=\"number\" min=\"0\" step=\"1\" placeholder=\"HP mín.\" aria-label=\"HP mínimo\"><input id=\"hpMax\" type=\"number\" min=\"0\" step=\"1\" placeholder=\"HP máx.\" aria-label=\"HP máximo\"><input id=\"xpMin\" type=\"number\" min=\"0\" step=\"1\" placeholder=\"XP mín.\" aria-label=\"Experiência mínima\"><input id=\"xpMax\" type=\"number\" min=\"0\" step=\"1\" placeholder=\"XP máx.\" aria-label=\"Experiência máxima\"><button id=\"clearCreatureFilters\" type=\"button\">Limpar</button>'",
+        ),
+        (
+            "if($('#sort')){$('#sort').value=sort;$('#sort').onchange=e=>{sort=e.target.value;page=0;updateList()}}updateList();detail()",
+            "if($('#sort')){$('#sort').value=sort;$('#sort').onchange=e=>{sort=e.target.value;page=0;updateList()}}if(tab==='creatures'){for(const id of Object.keys(creatureFilters)){let input=$('#'+id);input.value=creatureFilters[id];input.oninput=e=>{creatureFilters[id]=e.target.value;page=0;updateList()}}$('#clearCreatureFilters').onclick=()=>{for(const id of Object.keys(creatureFilters)){creatureFilters[id]='';$('#'+id).value=''}page=0;updateList()}}updateList();detail()",
+        ),
+        (
+            "if(tab==='creatures'){a=D.criaturas.filter(c=>match(c.nome)||c.loot.some(l=>match(l.nome)));",
+            "if(tab==='creatures'){a=D.criaturas.filter(c=>(creatureFilters.hpMin===''||c.vida>=+creatureFilters.hpMin)&&(creatureFilters.hpMax===''||c.vida<=+creatureFilters.hpMax)&&(creatureFilters.xpMin===''||c.experiencia>=+creatureFilters.xpMin)&&(creatureFilters.xpMax===''||c.experiencia<=+creatureFilters.xpMax)&&(match(c.nome)||c.loot.some(l=>match(l.nome))));",
         ),
     ]
     for old, new in replacements:
