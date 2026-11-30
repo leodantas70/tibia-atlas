@@ -1,6 +1,6 @@
 # Tibia Atlas
 
-Guia interativo e autocontido para consulta dos dados do cliente, na versão 1.4.
+Guia interativo e autocontido para consulta dos dados do cliente, na versão 1.5.
 
 ## Acessar
 
@@ -8,13 +8,13 @@ Guia interativo e autocontido para consulta dos dados do cliente, na versão 1.4
 
 ## Conteúdo
 
-- 164 criaturas e 24.303 registros de spawn
+- 166 criaturas e 24.405 registros de spawn
 - filtros de criaturas por HP e experiência mínimos/máximos
 - mapa interativo com 573 blocos dos andares 0–18
 - 1.018 itens com atributos (corpos removidos da listagem) e 1.227 preços de referência
 - 152 NPCs e 2.107 registros de comércio
 - bosses, rotas e 16.509 conexões de navegação
-- 5.625 objetos do `Tibia.dat` e 1.408 prévias gráficas
+- 5.631 objetos do `Tibia.dat` e 1.412 prévias gráficas
 
 O site está contido integralmente em `index.html` e não exige servidor de aplicação ou banco de dados.
 
@@ -23,6 +23,8 @@ O site está contido integralmente em `index.html` e não exige servidor de apli
 Execute `tools/update-atlas.ps1` depois de qualquer alteração nas pastas `Assets` ou `Automap` do projeto `oldfasterot7.4`. O processo:
 
 - registra tamanho e SHA-256 de todos os arquivos usados;
+- reextrai criaturas, HP, experiência, loot e posições de `spawns.ofsp`;
+- reextrai objetos de `Tibia.dat`, a contagem de sprites e prévias gráficas novas;
 - recria o mapa a partir dos arquivos `.map` efetivamente usados pelo `Tibia.exe`, incluindo áreas exploradas localmente;
 - remove corpos (`dead`, `slain`, `remains` e `corpse`) da aba de itens;
 - mescla descrições confirmadas de `data/item_descriptions.json`;

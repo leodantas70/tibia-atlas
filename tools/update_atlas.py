@@ -52,6 +52,153 @@ def fingerprints(assets: Path) -> list[dict]:
     return result
 
 
+def read_u16(raw: bytes, offset: int) -> tuple[int, int]:
+    return struct.unpack_from("<H", raw, offset)[0], offset + 2
+
+
+def load_spawns(path: Path, previous: list[dict]) -> tuple[list[dict], list[list], dict]:
+    """Decode creatures, loot and positions from the OFSP v2 file."""
+    raw = path.read_bytes()
+    if raw[:4] != b"OFSP":
+        raise RuntimeError(f"Cabeçalho OFSP inválido em {path}")
+    version = struct.unpack_from("<I", raw, 4)[0]
+    count = struct.unpack_from("<H", raw, 8)[0]
+    offset = 10
+    old_names = {row.get("nome", "").casefold(): row.get("nome", "") for row in previous}
+    creatures = []
+    loot_total = 0
+    for index in range(count):
+        record_offset = offset
+        name_length = raw[offset]
+        offset += 1
+        source_name = raw[offset : offset + name_length].decode("latin-1")
+        offset += name_length
+        looktype, offset = read_u16(raw, offset)
+        colors = list(raw[offset : offset + 4])
+        offset += 4
+        health, experience = struct.unpack_from("<II", raw, offset)
+        offset += 8
+        loot_count, offset = read_u16(raw, offset)
+        loot = []
+        for _ in range(loot_count):
+            item_id, chance, maximum = struct.unpack_from("<HHH", raw, offset)
+            offset += 6
+            item_name_length = raw[offset]
+            offset += 1
+            item_name = raw[offset : offset + item_name_length].decode("latin-1")
+            offset += item_name_length
+            loot.append(
+                {
+                    "id": item_id,
+                    "nome": item_name,
+                    "chance_bruta": chance,
+                    "quantidade_maxima": maximum,
+                }
+            )
+        loot_total += len(loot)
+        display_name = old_names.get(source_name.casefold(), source_name.title())
+        creatures.append(
+            {
+                "indice": index,
+                "nome": display_name,
+                "vida": health,
+                "experiencia": experience,
+                "looktype": looktype,
+                "cores": colors,
+                "offset": record_offset,
+                "loot": loot,
+            }
+        )
+
+    position_count = struct.unpack_from("<I", raw, offset)[0]
+    offset += 4
+    positions = []
+    for _ in range(position_count):
+        creature, x, y, packed_floor = struct.unpack_from("<HHHH", raw, offset)
+        offset += 8
+        positions.append([creature, x, y, packed_floor & 0xFF, packed_floor >> 8])
+    if offset != len(raw):
+        raise RuntimeError(f"OFSP terminou em {offset}, mas possui {len(raw)} bytes")
+    return creatures, positions, {
+        "versao_cabecalho": version,
+        "criaturas": count,
+        "loot": loot_total,
+        "localizacoes": position_count,
+    }
+
+
+DAT_ATTRIBUTE_BYTES = {0: 2, 8: 2, 9: 2, 21: 4, 24: 4, 25: 2, 28: 2, 29: 2}
+
+
+def load_dat(path: Path, previous: list[dict]) -> tuple[list[dict], dict]:
+    """Decode the classic DAT object table used by this client."""
+    raw = path.read_bytes()
+    signature, last_item, appearances, effects, missiles = struct.unpack_from("<IHHHH", raw, 0)
+    offset = 12
+    old_names = {(row["categoria"], row["id"]): row.get("nome", "") for row in previous}
+    objects = []
+    sections = (
+        ("Item", 100, last_item),
+        ("Aparência", 1, appearances),
+        ("Efeito", 1, effects),
+        ("Projétil", 1, missiles),
+    )
+    for category, first_id, last_id in sections:
+        for object_id in range(first_id, last_id + 1):
+            record_offset = offset
+            attributes = {}
+            while raw[offset] != 0xFF:
+                code = raw[offset]
+                offset += 1
+                byte_count = DAT_ATTRIBUTE_BYTES.get(code, 0)
+                if byte_count:
+                    values = list(struct.unpack_from("<" + "H" * (byte_count // 2), raw, offset))
+                    offset += byte_count
+                    attributes[str(code)] = values
+                else:
+                    attributes[str(code)] = True
+            offset += 1
+            width, height = raw[offset : offset + 2]
+            offset += 2
+            exact_size = None
+            if width > 1 or height > 1:
+                exact_size = raw[offset]
+                offset += 1
+            layers, pattern_x, pattern_y, pattern_z, frames = raw[offset : offset + 5]
+            offset += 5
+            sprite_count = width * height * layers * pattern_x * pattern_y * pattern_z * frames
+            sprites = list(struct.unpack_from("<" + "H" * sprite_count, raw, offset))
+            offset += sprite_count * 2
+            objects.append(
+                {
+                    "categoria": category,
+                    "id": object_id,
+                    "offset": record_offset,
+                    "atributos": attributes,
+                    "largura": width,
+                    "altura": height,
+                    "tamanho_exato": exact_size,
+                    "camadas": layers,
+                    "padrao_x": pattern_x,
+                    "padrao_y": pattern_y,
+                    "padrao_z": pattern_z,
+                    "frames": frames,
+                    "sprites": sprites,
+                    "nome": old_names.get((category, object_id), ""),
+                }
+            )
+    if offset != len(raw):
+        raise RuntimeError(f"DAT terminou em {offset}, mas possui {len(raw)} bytes")
+    return objects, {
+        "assinatura": f"{signature:08X}",
+        "objetos": len(objects),
+        "ultimo_id_item": last_item,
+        "aparencias": appearances,
+        "efeitos": effects,
+        "projeteis": missiles,
+    }
+
+
 def png_chunk(kind: bytes, payload: bytes) -> bytes:
     body = kind + payload
     return struct.pack(">I", len(payload)) + body + struct.pack(">I", zlib.crc32(body))
@@ -83,6 +230,104 @@ def automap_png(colors: bytes) -> str:
     return base64.b64encode(png).decode("ascii")
 
 
+def rgba_png(width: int, height: int, pixels: bytes) -> str:
+    scanlines = bytearray()
+    stride = width * 4
+    for y in range(height):
+        scanlines.append(0)
+        scanlines.extend(pixels[y * stride : (y + 1) * stride])
+    png = (
+        b"\x89PNG\r\n\x1a\n"
+        + png_chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0))
+        + png_chunk(b"IDAT", zlib.compress(bytes(scanlines), 9))
+        + png_chunk(b"IEND", b"")
+    )
+    return base64.b64encode(png).decode("ascii")
+
+
+def load_sprite(raw: bytes, sprite_id: int) -> bytes:
+    count = struct.unpack_from("<H", raw, 4)[0]
+    pixels = bytearray(32 * 32 * 4)
+    if sprite_id <= 0 or sprite_id > count:
+        return bytes(pixels)
+    offset = struct.unpack_from("<I", raw, 6 + (sprite_id - 1) * 4)[0]
+    if not offset:
+        return bytes(pixels)
+    offset += 3  # transparent color key
+    data_size = struct.unpack_from("<H", raw, offset)[0]
+    offset += 2
+    end = offset + data_size
+    pixel = 0
+    while offset + 4 <= end and pixel < 1024:
+        transparent, colored = struct.unpack_from("<HH", raw, offset)
+        offset += 4
+        pixel += transparent
+        for _ in range(colored):
+            if offset + 3 > end or pixel >= 1024:
+                break
+            red, green, blue = raw[offset : offset + 3]
+            offset += 3
+            target = pixel * 4
+            pixels[target : target + 4] = bytes((red, green, blue, 255))
+            pixel += 1
+    return bytes(pixels)
+
+
+def object_preview(raw_spr: bytes, obj: dict) -> bytes:
+    canvas = bytearray(64 * 64 * 4)
+    width = min(obj["largura"], 2)
+    height = min(obj["altura"], 2)
+    for tile_y in range(height):
+        for tile_x in range(width):
+            sprite_index = tile_y * obj["largura"] + tile_x
+            if sprite_index >= len(obj["sprites"]):
+                continue
+            sprite = load_sprite(raw_spr, obj["sprites"][sprite_index])
+            destination_x = (2 - width) * 16 + (width - tile_x - 1) * 32
+            destination_y = (2 - height) * 16 + (height - tile_y - 1) * 32
+            for y in range(32):
+                for x in range(32):
+                    source = (y * 32 + x) * 4
+                    if sprite[source + 3] == 0:
+                        continue
+                    target = ((destination_y + y) * 64 + destination_x + x) * 4
+                    canvas[target : target + 4] = sprite[source : source + 4]
+    return bytes(canvas)
+
+
+def add_missing_previews(data: dict, objects: list[dict], spr_path: Path) -> int:
+    """Add previews for newly introduced DAT items and creature appearances."""
+    old_object_keys = {(row["categoria"], row["id"]) for row in data.get("objetos", [])}
+    wanted = []
+    for obj in objects:
+        key = None
+        if obj["categoria"] == "Item" and ("Item", obj["id"]) not in old_object_keys:
+            key = f"i{obj['id']}"
+        elif obj["categoria"] == "Aparência" and any(
+            creature["looktype"] == obj["id"] for creature in data.get("criaturas", [])
+        ):
+            key = f"a{obj['id']}"
+        if key and key not in data["imagens"]:
+            wanted.append((key, obj))
+    if not wanted:
+        return 0
+    raw_spr = spr_path.read_bytes()
+    columns = min(8, len(wanted))
+    rows = (len(wanted) + columns - 1) // columns
+    atlas = bytearray(columns * 64 * rows * 64 * 4)
+    for index, (key, obj) in enumerate(wanted):
+        preview = object_preview(raw_spr, obj)
+        cell_x = index % columns * 64
+        cell_y = index // columns * 64
+        for y in range(64):
+            source = y * 64 * 4
+            target = ((cell_y + y) * columns * 64 + cell_x) * 4
+            atlas[target : target + 64 * 4] = preview[source : source + 64 * 4]
+        data["imagens"][key] = [len(data["atlas"]), cell_x, cell_y]
+    data["atlas"].append(rgba_png(columns * 64, rows * 64, bytes(atlas)))
+    return len(wanted)
+
+
 def load_client_automap(automap: Path) -> tuple[list[list], dict]:
     blocks = []
     digest = hashlib.sha256()
@@ -111,6 +356,8 @@ def load_client_automap(automap: Path) -> tuple[list[list], dict]:
 
 
 def patch_javascript(html: str) -> str:
+    html = re.sub(r"Tibia Atlas v1\.\d+", "Tibia Atlas v1.5", html)
+    html = re.sub(r"versão 1\.\d+", "versão 1.5", html)
     replacements = [
         (
             "const names=new Map(D.itens.map(x=>[x.id,x.nome]))",
@@ -139,10 +386,6 @@ def patch_javascript(html: str) -> str:
         (
             "function bosses(){return `",
             "function quests(){return `<div class=\"panel\"><h2>Quests e recompensas confirmadas</h2><p class=\"muted\">Somente baús documentados; questnav.ofnv contém rotas, não recompensas.</p>${D.quests.map(q=>`<div class=\"section\"><h3>${esc(q.nome)}</h3>${q.coordenada?`<p>${q.coordenada.join(', ')} ${mapLink(...q.coordenada)}</p>`:''}${table(['Recompensa','Quantidade'],(q.recompensas||[]).map(r=>[r.id?(spr('i'+r.id)+iLink(r.id)):esc(r.nome),r.quantidade||1]))}${q.notas?`<p>${esc(q.notas)}</p>`:''}<small class=\"muted\">Fonte: ${esc(q.fonte||'não informada')}</small></div>`).join('')}</div>`}\nfunction bosses(){return `",
-        ),
-        (
-            "Tibia Atlas v1.3",
-            "Tibia Atlas v1.4",
         ),
         (
             "let M=null;const chunks=new Map(D.mapas.map",
@@ -205,6 +448,17 @@ def main() -> None:
         raise RuntimeError("Bloco JSON do atlas não encontrado")
     data = json.loads(match.group(2))
 
+    data["criaturas"], data["pos"], spawn_metadata = load_spawns(
+        args.assets / "spawns.ofsp", data.get("criaturas", [])
+    )
+    objects, dat_metadata = load_dat(args.assets / "Tibia.dat", data.get("objetos", []))
+    previews_added = add_missing_previews(data, objects, args.assets / "Tibia.spr")
+    data["objetos"] = objects
+    data.setdefault("metadados", {})["spawns.ofsp"] = spawn_metadata
+    data["metadados"]["Tibia.dat"] = dat_metadata
+    spr_raw = (args.assets / "Tibia.spr").read_bytes()
+    data["sprite_count"] = struct.unpack_from("<H", spr_raw, 4)[0]
+
     before = len(data.get("itens", []))
     data["itens"] = [item for item in data.get("itens", []) if not is_corpse(item.get("nome", ""))]
     removed = before - len(data["itens"])
@@ -234,6 +488,11 @@ def main() -> None:
     print(f"HTML atualizado: {args.html}")
     print(f"Corpos removidos da aba Itens: {removed}")
     print(f"Descrições complementares: {len(descriptions)}; quests confirmadas: {len(data['quests'])}")
+    print(
+        f"OFSP: {len(data['criaturas'])} criaturas, "
+        f"{len(data['pos'])} posições; DAT: {len(data['objetos'])} objetos"
+    )
+    print(f"Prévias novas: {previews_added}; sprites: {data['sprite_count']}")
     print(f"Assets registrados: {len(hashes)}")
     print(f"Automap do Tibia.exe: {len(data['mapas'])} blocos, andares {data['mapa_fonte']['andares']}")
 
