@@ -1,0 +1,110 @@
+{
+  "alteracoes": [
+    {
+      "versao": "v1.6",
+      "data": "29 de novembro de 2026",
+      "titulo": "Página de últimas alterações",
+      "resumo": "O site ganhou uma página inicial dedicada ao histórico, com versões, números principais e mudanças organizadas por categoria.",
+      "destaques": [
+        { "valor": "5", "rotulo": "versões documentadas" },
+        { "valor": "1", "rotulo": "histórico centralizado" }
+      ],
+      "grupos": [
+        {
+          "titulo": "Melhor visualização",
+          "tipo": "recurso",
+          "itens": [
+            { "nome": "Resumo por versão", "texto": "Cada atualização mostra data, objetivo e seus números mais importantes." },
+            { "nome": "Mudanças por categoria", "texto": "Criaturas, loot, mapa, Assets e recursos do site aparecem em cartões separados." },
+            { "nome": "Histórico preservado", "texto": "As informações ficam em um arquivo estruturado e continuam disponíveis nas próximas atualizações." }
+          ]
+        }
+      ]
+    },
+    {
+      "versao": "v1.5",
+      "data": "29 de novembro de 2026",
+      "titulo": "Novas criaturas, loots e dados do cliente",
+      "resumo": "O atlas foi sincronizado com os novos arquivos do cliente e agora reextrai automaticamente criaturas, spawns, objetos DAT e sprites.",
+      "destaques": [
+        { "valor": "166", "rotulo": "criaturas" },
+        { "valor": "24.405", "rotulo": "posições de spawn" },
+        { "valor": "5.631", "rotulo": "objetos DAT" },
+        { "valor": "31.715", "rotulo": "sprites" }
+      ],
+      "grupos": [
+        {
+          "titulo": "Novas criaturas",
+          "tipo": "novo",
+          "itens": [
+            { "nome": "Pillar", "texto": "800 HP · 300 XP · 61 posições de spawn" },
+            { "nome": "Hell Rider", "texto": "3.000 HP · 1.200 XP · 30 posições de spawn" }
+          ]
+        },
+        {
+          "titulo": "Criaturas atualizadas",
+          "tipo": "ajuste",
+          "itens": [
+            { "nome": "Daemon", "texto": "HP aumentado de 13.000 para 16.000 e chances de loot revisadas." },
+            { "nome": "Undead Dragon", "texto": "Loot ampliado para 16 itens, incluindo Fire Sword, e chances revisadas." },
+            { "nome": "Dwarf General", "texto": "Loot ampliado para 16 itens, incluindo Fire Sword, e chances revisadas." }
+          ]
+        },
+        {
+          "titulo": "Mapa e spawns",
+          "tipo": "mapa",
+          "itens": [
+            { "nome": "+102 posições", "texto": "O total passou de 24.303 para 24.405 registros de spawn." },
+            { "nome": "Automap atualizado", "texto": "O bloco 129, 124, andar 7 recebeu novo conteúdo explorado pelo cliente." }
+          ]
+        },
+        {
+          "titulo": "Arquivos do cliente",
+          "tipo": "dados",
+          "itens": [
+            { "nome": "Tibia.dat", "texto": "3 novos objetos (IDs 5366–5368) e 3 novas aparências (304–306)." },
+            { "nome": "Tibia.spr", "texto": "A quantidade aumentou de 31.265 para 31.715 sprites, com novas prévias no atlas." },
+            { "nome": "Atualização automática", "texto": "O gerador agora reextrai HP, EXP, loot, spawns, objetos e sprites sempre que os Assets mudarem." }
+          ]
+        }
+      ]
+    },
+    {
+      "versao": "v1.4",
+      "data": "28 de novembro de 2026",
+      "titulo": "Filtros de criaturas",
+      "resumo": "Foram adicionados filtros combináveis de HP e experiência.",
+      "destaques": [],
+      "grupos": [
+        {
+          "titulo": "Busca aprimorada",
+          "tipo": "recurso",
+          "itens": [
+            { "nome": "HP mínimo e máximo", "texto": "Permite limitar a lista pela vida das criaturas." },
+            { "nome": "EXP mínima e máxima", "texto": "Permite encontrar monstros dentro da faixa desejada de experiência." },
+            { "nome": "Filtros combináveis", "texto": "Funcionam junto com nome, loot e ordenação; o botão Limpar restaura a lista." }
+          ]
+        }
+      ]
+    },
+    {
+      "versao": "v1.3",
+      "data": "28 de novembro de 2026",
+      "titulo": "Mapa completo usado pelo Tibia.exe",
+      "resumo": "O atlas passou a usar os arquivos Automap do cliente em vez do minimapa parcial do pacote Assets.",
+      "destaques": [
+        { "valor": "573", "rotulo": "blocos do mapa" },
+        { "valor": "0–18", "rotulo": "andares disponíveis" }
+      ],
+      "grupos": []
+    },
+    {
+      "versao": "v1.2",
+      "data": "28 de novembro de 2026",
+      "titulo": "Descrições e sincronização dos Assets",
+      "resumo": "Descrições confirmadas de itens, proteção física e atualização automatizada dos arquivos foram incorporadas.",
+      "destaques": [],
+      "grupos": []
+    }
+  ]
+}

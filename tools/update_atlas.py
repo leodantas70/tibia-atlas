@@ -356,8 +356,9 @@ def load_client_automap(automap: Path) -> tuple[list[list], dict]:
 
 
 def patch_javascript(html: str) -> str:
-    html = re.sub(r"Tibia Atlas v1\.\d+", "Tibia Atlas v1.5", html)
-    html = re.sub(r"versão 1\.\d+", "versão 1.5", html)
+    html = re.sub(r"Tibia Atlas v1\.\d+", "Tibia Atlas v1.6", html)
+    html = re.sub(r"versão 1\.\d+", "versão 1.6", html)
+    html = re.sub(r"let tab='(?:creatures|changes)'", "let tab='changes'", html, count=1)
     replacements = [
         (
             "const names=new Map(D.itens.map(x=>[x.id,x.nome]))",
@@ -388,6 +389,22 @@ def patch_javascript(html: str) -> str:
             "function quests(){return `<div class=\"panel\"><h2>Quests e recompensas confirmadas</h2><p class=\"muted\">Somente baús documentados; questnav.ofnv contém rotas, não recompensas.</p>${D.quests.map(q=>`<div class=\"section\"><h3>${esc(q.nome)}</h3>${q.coordenada?`<p>${q.coordenada.join(', ')} ${mapLink(...q.coordenada)}</p>`:''}${table(['Recompensa','Quantidade'],(q.recompensas||[]).map(r=>[r.id?(spr('i'+r.id)+iLink(r.id)):esc(r.nome),r.quantidade||1]))}${q.notas?`<p>${esc(q.notas)}</p>`:''}<small class=\"muted\">Fonte: ${esc(q.fonte||'não informada')}</small></div>`).join('')}</div>`}\nfunction bosses(){return `",
         ),
         (
+            ".note{border-left:3px solid var(--gold);padding:8px 12px;color:var(--mut);background:#172019;font-size:13px;margin:10px 0}.legend{",
+            ".note{border-left:3px solid var(--gold);padding:8px 12px;color:var(--mut);background:#172019;font-size:13px;margin:10px 0}.change-page{display:grid;gap:18px}.change-heading{padding:24px;border:1px solid #5b4a2d;border-radius:12px;background:linear-gradient(135deg,#273a2d,#1a241e 65%,#33291b)}.change-heading .eyebrow{letter-spacing:2px;font-size:10px;font-weight:800;color:#a6c6a7}.change-heading h2{font:700 28px Georgia,serif;color:var(--gold);margin-bottom:6px}.change-release{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:20px}.change-release.latest{border-color:#80683d;box-shadow:0 10px 30px #0004}.change-top{display:flex;align-items:flex-start;justify-content:space-between;gap:15px}.change-version{display:inline-block;padding:5px 9px;border-radius:999px;background:var(--gold);color:#20190d;font-weight:800;font-size:12px}.change-date{color:var(--mut);font-size:12px}.change-release h3{font-size:21px;margin:12px 0 5px}.change-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px;margin:17px 0}.change-metric{padding:12px;border:1px solid var(--edge);border-radius:8px;background:#121b15}.change-metric strong{display:block;color:var(--gold);font-size:21px}.change-metric small{color:var(--mut)}.change-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;margin-top:15px}.change-group{padding:15px;border:1px solid var(--edge);border-radius:9px;background:#151e18}.change-group-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}.change-group-head h3{margin:0;font-size:15px}.change-badge{padding:3px 7px;border-radius:999px;background:#2d4635;color:#9ee2b4;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px}.change-badge.ajuste{background:#493c25;color:#f3cf85}.change-badge.mapa{background:#243f49;color:#8bd9e8}.change-badge.dados{background:#352e4c;color:#c7b9ff}.change-list{display:grid;gap:10px}.change-entry{padding-top:10px;border-top:1px solid #304035}.change-entry:first-child{padding-top:0;border-top:0}.change-entry strong{display:block}.change-entry span{display:block;color:var(--mut);font-size:13px;margin-top:2px}.change-release.older{padding:16px}.change-release.older .change-groups{grid-template-columns:1fr}.legend{",
+        ),
+        (
+            "const tabs=[['creatures','Criaturas']",
+            "const tabs=[['changes','Últimas alterações'],['creatures','Criaturas']",
+        ),
+        (
+            "let s=$('#screen');if(tab==='map')",
+            "let s=$('#screen');if(tab==='changes'){s.innerHTML=changes();return}if(tab==='map')",
+        ),
+        (
+            "function quests(){return `",
+            "function changes(){let updates=D.alteracoes||[];if(!updates.length)return `<div class=\"panel\"><h2>Últimas alterações</h2><p class=\"muted\">Nenhuma alteração registrada.</p></div>`;return `<div class=\"change-page\"><div class=\"change-heading\"><small class=\"eyebrow\">HISTÓRICO DO ATLAS</small><h2>Últimas alterações</h2><p class=\"muted\">Veja o que mudou nos dados do cliente e nos recursos do site.</p></div>${updates.map((u,index)=>`<article class=\"change-release ${index===0?'latest':'older'}\"><div class=\"change-top\"><span class=\"change-version\">${esc(u.versao)}</span><span class=\"change-date\">${esc(u.data)}</span></div><h3>${esc(u.titulo)}</h3><p class=\"muted\">${esc(u.resumo)}</p>${u.destaques?.length?`<div class=\"change-metrics\">${u.destaques.map(d=>`<div class=\"change-metric\"><strong>${esc(d.valor)}</strong><small>${esc(d.rotulo)}</small></div>`).join('')}</div>`:''}${u.grupos?.length?`<div class=\"change-groups\">${u.grupos.map(g=>`<section class=\"change-group\"><div class=\"change-group-head\"><span class=\"change-badge ${esc(g.tipo)}\">${esc(g.tipo)}</span><h3>${esc(g.titulo)}</h3></div><div class=\"change-list\">${g.itens.map(i=>`<div class=\"change-entry\"><strong>${esc(i.nome)}</strong><span>${esc(i.texto)}</span></div>`).join('')}</div></section>`).join('')}</div>`:''}</article>`).join('')}</div>`}\nfunction quests(){return `",
+        ),
+        (
             "let M=null;const chunks=new Map(D.mapas.map",
             "let M=null;const mapFloors=[...new Set(D.mapas.map(a=>a[2]))].sort((a,b)=>a-b),chunks=new Map(D.mapas.map",
         ),
@@ -408,8 +425,8 @@ def patch_javascript(html: str) -> str:
             ".toolbar input[type=search]{flex:1;min-width:200px}.toolbar input[type=number]{width:108px}",
         ),
         (
-            "let tab='creatures',q='',page=0,sel=0,sort='name',lastMap=null;",
-            "let tab='creatures',q='',page=0,sel=0,sort='name',lastMap=null,creatureFilters={hpMin:'',hpMax:'',xpMin:'',xpMax:''};",
+            "let tab='changes',q='',page=0,sel=0,sort='name',lastMap=null;",
+            "let tab='changes',q='',page=0,sel=0,sort='name',lastMap=null,creatureFilters={hpMin:'',hpMax:'',xpMin:'',xpMax:''};",
         ),
         (
             "let opt=tab==='creatures'?'<select id=\"sort\"><option value=\"name\">Nome A–Z</option><option value=\"hp\">Maior vida</option><option value=\"xp\">Maior XP</option></select>'",
@@ -440,6 +457,7 @@ def main() -> None:
     parser.add_argument("--html", type=Path, required=True)
     parser.add_argument("--descriptions", type=Path, required=True)
     parser.add_argument("--quests", type=Path, required=True)
+    parser.add_argument("--changes", type=Path, required=True)
     args = parser.parse_args()
 
     html = args.html.read_text(encoding="utf-8")
@@ -476,6 +494,7 @@ def main() -> None:
         item["descricao_fonte"] = extra.get("fonte", "complemento confirmado")
 
     data["quests"] = load_json(args.quests, {"quests": []}).get("quests", [])
+    data["alteracoes"] = load_json(args.changes, {"alteracoes": []}).get("alteracoes", [])
     data["mapas"], data["mapa_fonte"] = load_client_automap(args.automap)
     hashes = fingerprints(args.assets)
     data["asset_fingerprints"] = hashes

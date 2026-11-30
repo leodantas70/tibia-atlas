@@ -11,7 +11,8 @@ $python = Get-Command python -ErrorAction Stop
     --automap $Automap `
     --html $Html `
     --descriptions (Join-Path $PSScriptRoot '..\data\item_descriptions.json') `
-    --quests (Join-Path $PSScriptRoot '..\data\quests.json')
+    --quests (Join-Path $PSScriptRoot '..\data\quests.json') `
+    --changes (Join-Path $PSScriptRoot '..\data\changes.json')
 
 if ($LASTEXITCODE -ne 0) {
     throw "Falha ao atualizar o Tibia Atlas (código $LASTEXITCODE)."
