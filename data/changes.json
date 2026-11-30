@@ -1,6 +1,45 @@
 {
   "alteracoes": [
     {
+      "versao": "v1.7",
+      "data": "30 de novembro de 2026",
+      "titulo": "Hell Rider, Scarabs e novos spawns de Frost Dragon",
+      "resumo": "Os dados de criaturas e do Automap foram sincronizados com a atualização mais recente do cliente.",
+      "destaques": [
+        { "valor": "24.423", "rotulo": "posições de spawn" },
+        { "valor": "+18", "rotulo": "spawns de Frost Dragon" },
+        { "valor": "9", "rotulo": "loots do Hell Rider" },
+        { "valor": "1", "rotulo": "bloco de mapa alterado" }
+      ],
+      "grupos": [
+        {
+          "titulo": "Hell Rider atualizado",
+          "tipo": "ajuste",
+          "itens": [
+            { "nome": "Status", "texto": "Passou de 3.000 para 3.500 HP e de 1.200 para 2.500 XP." },
+            { "nome": "Loot adicionado", "texto": "Gold Coins, Arrows, Bow, Dragon Shield, Fire Sword, Ring of Healing e Small Emerald." }
+          ]
+        },
+        {
+          "titulo": "Outras criaturas",
+          "tipo": "ajuste",
+          "itens": [
+            { "nome": "Daemon", "texto": "HP ajustado de 16.000 para 12.000; experiência e loot foram mantidos." },
+            { "nome": "Scarab", "texto": "Chances estimadas de Scarab Coin aumentaram de 0,2% para 0,4% e de 2% para 3%." },
+            { "nome": "Ancient Scarab", "texto": "Chances estimadas de Scarab Coin aumentaram de 2% para 3% e de 10% para 15%." }
+          ]
+        },
+        {
+          "titulo": "Mapa e spawns",
+          "tipo": "mapa",
+          "itens": [
+            { "nome": "Frost Dragon", "texto": "18 posições novas nos andares 7 e 8, na região entre X 31842–31941 e Y 31541–31605." },
+            { "nome": "Automap atualizado", "texto": "O bloco 129, 124, andar 7 recebeu novo conteúdo explorado pelo cliente." }
+          ]
+        }
+      ]
+    },
+    {
       "versao": "v1.6",
       "data": "29 de novembro de 2026",
       "titulo": "Página de últimas alterações",
