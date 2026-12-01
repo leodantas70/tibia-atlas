@@ -1,44 +1,6 @@
 {
   "alteracoes": [
     {
-      "versao": "v1.9",
-      "data": "30 de novembro de 2026",
-      "titulo": "Rastreamento da versão do cliente",
-      "resumo": "O Tibia.exe foi recompilado e agora faz parte dos arquivos auditados pelo atlas, mesmo quando os dados de jogo e o mapa permanecem iguais.",
-      "destaques": [
-        { "valor": "1.0.0.263", "rotulo": "versão do cliente" },
-        { "valor": "4.289.536", "rotulo": "bytes do executável" },
-        { "valor": "576", "rotulo": "blocos confirmados" },
-        { "valor": "0", "rotulo": "Assets alterados" }
-      ],
-      "grupos": [
-        {
-          "titulo": "Tibia.exe atualizado",
-          "tipo": "dados",
-          "itens": [
-            { "nome": "Nova compilação", "texto": "O executável passou de 4.287.488 para 4.289.536 bytes e informa a versão 1.0.0.263." },
-            { "nome": "Integridade", "texto": "SHA-256 registrado: 5e4e38b0299a35f5fe545b7395efb53997ebf1f9631bd8de67eff26f6f32e221." }
-          ]
-        },
-        {
-          "titulo": "Verificação dos dados",
-          "tipo": "ajuste",
-          "itens": [
-            { "nome": "Assets", "texto": "Os 12 arquivos da pasta Assets mantêm os mesmos hashes da v1.8." },
-            { "nome": "Automap", "texto": "Os 576 blocos e seus conteúdos permanecem idênticos à v1.8." },
-            { "nome": "Conteúdo do atlas", "texto": "Criaturas, itens, spawns, NPCs e mapa não sofreram alterações de conteúdo." }
-          ]
-        },
-        {
-          "titulo": "Atualizador aprimorado",
-          "tipo": "recurso",
-          "itens": [
-            { "nome": "Executável auditado", "texto": "As próximas atualizações também registrarão automaticamente tamanho, hash e data de compilação PE do Tibia.exe." }
-          ]
-        }
-      ]
-    },
-    {
       "versao": "v1.8",
       "data": "30 de novembro de 2026",
       "titulo": "Novas áreas exploradas no Automap",

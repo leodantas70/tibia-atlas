@@ -21,9 +21,9 @@ O site está contido integralmente em `index.html` e não exige servidor de apli
 
 ## Atualização dos Assets
 
-Execute `tools/update-atlas.ps1` depois de qualquer alteração nas pastas `Assets` ou `Automap`, ou no `Tibia.exe` do projeto `oldfasterot7.4`. O processo:
+Execute `tools/update-atlas.ps1` depois de qualquer alteração nas pastas `Assets` ou `Automap` do projeto `oldfasterot7.4`. O processo:
 
-- registra tamanho e SHA-256 de todos os Assets e do executável usado;
+- registra tamanho e SHA-256 de todos os arquivos usados;
 - reextrai criaturas, HP, experiência, loot e posições de `spawns.ofsp`;
 - reextrai objetos de `Tibia.dat`, a contagem de sprites e prévias gráficas novas;
 - recria o mapa a partir dos arquivos `.map` efetivamente usados pelo `Tibia.exe`, incluindo áreas exploradas localmente;

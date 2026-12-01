@@ -51,18 +51,6 @@ def fingerprints(assets: Path) -> list[dict]:
     return [fingerprint_file(path) for path in sorted(p for p in assets.iterdir() if p.is_file())]
 
 
-def executable_metadata(path: Path) -> dict:
-    raw = path.read_bytes()
-    pe_offset = struct.unpack_from("<I", raw, 0x3C)[0]
-    if raw[pe_offset : pe_offset + 4] != b"PE\0\0":
-        raise RuntimeError(f"Executável PE inválido: {path}")
-    timestamp = struct.unpack_from("<I", raw, pe_offset + 8)[0]
-    return {
-        **fingerprint_file(path),
-        "compilado_em_utc": dt.datetime.fromtimestamp(timestamp, dt.timezone.utc).isoformat(),
-    }
-
-
 def read_u16(raw: bytes, offset: int) -> tuple[int, int]:
     return struct.unpack_from("<H", raw, offset)[0], offset + 2
 
@@ -458,6 +446,10 @@ def patch_javascript(html: str) -> str:
         if old not in html:
             raise RuntimeError(f"Trecho esperado não encontrado: {old[:90]}")
         html = html.replace(old, new, 1)
+    html = html.replace(
+        "Veja o que mudou nos dados do cliente e nos recursos do site.",
+        "Veja novas áreas, respawns, criaturas, itens e outras mudanças de jogo.",
+    )
     return html
 
 
@@ -465,7 +457,6 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--assets", type=Path, required=True)
     parser.add_argument("--automap", type=Path, required=True)
-    parser.add_argument("--client", type=Path, required=True)
     parser.add_argument("--html", type=Path, required=True)
     parser.add_argument("--descriptions", type=Path, required=True)
     parser.add_argument("--quests", type=Path, required=True)
@@ -509,12 +500,9 @@ def main() -> None:
     data["alteracoes"] = load_json(args.changes, {"alteracoes": []}).get("alteracoes", [])
     data["mapas"], data["mapa_fonte"] = load_client_automap(args.automap)
     hashes = fingerprints(args.assets)
-    client = executable_metadata(args.client)
     data["asset_fingerprints"] = hashes
-    data["cliente"] = client
-    data["arquivos"] = [[row["arquivo"], row["bytes"]] for row in hashes] + [
-        [client["arquivo"], client["bytes"]]
-    ]
+    data.pop("cliente", None)
+    data["arquivos"] = [[row["arquivo"], row["bytes"]] for row in hashes]
 
     encoded = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     html = html[: match.start(2)] + encoded + html[match.end(2) :]
@@ -529,7 +517,6 @@ def main() -> None:
     )
     print(f"Prévias novas: {previews_added}; sprites: {data['sprite_count']}")
     print(f"Assets registrados: {len(hashes)}")
-    print(f"Cliente registrado: {client['arquivo']} ({client['bytes']} bytes, {client['sha256']})")
     print(f"Automap do Tibia.exe: {len(data['mapas'])} blocos, andares {data['mapa_fonte']['andares']}")
 
 
