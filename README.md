@@ -1,6 +1,6 @@
 # Tibia Atlas
 
-Guia interativo e autocontido para consulta dos dados do cliente, na versão 1.7.
+Guia interativo e autocontido para consulta dos dados do cliente, na versão 1.8.
 
 ## Acessar
 
@@ -11,7 +11,7 @@ Guia interativo e autocontido para consulta dos dados do cliente, na versão 1.7
 - página inicial de últimas alterações, com histórico organizado por versão e categoria
 - 166 criaturas e 24.423 registros de spawn
 - filtros de criaturas por HP e experiência mínimos/máximos
-- mapa interativo com 573 blocos dos andares 0–18
+- mapa interativo com 576 blocos dos andares 0–18
 - 1.018 itens com atributos (corpos removidos da listagem) e 1.227 preços de referência
 - 152 NPCs e 2.107 registros de comércio
 - bosses, rotas e 16.509 conexões de navegação

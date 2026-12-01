@@ -356,8 +356,8 @@ def load_client_automap(automap: Path) -> tuple[list[list], dict]:
 
 
 def patch_javascript(html: str) -> str:
-    html = re.sub(r"Tibia Atlas v1\.\d+", "Tibia Atlas v1.7", html)
-    html = re.sub(r"versão 1\.\d+", "versão 1.7", html)
+    html = re.sub(r"Tibia Atlas v1\.\d+", "Tibia Atlas v1.8", html)
+    html = re.sub(r"versão 1\.\d+", "versão 1.8", html)
     html = re.sub(r"let tab='(?:creatures|changes)'", "let tab='changes'", html, count=1)
     replacements = [
         (

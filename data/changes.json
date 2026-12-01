@@ -1,6 +1,45 @@
 {
   "alteracoes": [
     {
+      "versao": "v1.8",
+      "data": "30 de novembro de 2026",
+      "titulo": "Novas áreas exploradas no Automap",
+      "resumo": "O mapa do site foi sincronizado novamente com os arquivos usados pelo Tibia.exe, incorporando três blocos novos e seis blocos atualizados.",
+      "destaques": [
+        { "valor": "576", "rotulo": "blocos do mapa" },
+        { "valor": "+3", "rotulo": "blocos novos" },
+        { "valor": "6", "rotulo": "blocos atualizados" },
+        { "valor": "19", "rotulo": "andares disponíveis" }
+      ],
+      "grupos": [
+        {
+          "titulo": "Blocos adicionados",
+          "tipo": "novo",
+          "itens": [
+            { "nome": "Bloco 124, 124, andar 6", "texto": "Nova área entre X 31744–31999 e Y 31744–31999." },
+            { "nome": "Bloco 129, 122, andar 10", "texto": "Nova área entre X 33024–33279 e Y 31232–31487." },
+            { "nome": "Bloco 130, 122, andar 10", "texto": "Continuação da nova área entre X 33280–33535 e Y 31232–31487." }
+          ]
+        },
+        {
+          "titulo": "Blocos atualizados",
+          "tipo": "mapa",
+          "itens": [
+            { "nome": "Coluna 130, 125", "texto": "O conteúdo explorado foi atualizado nos andares 9, 10, 11, 12, 13 e 14." },
+            { "nome": "Região afetada", "texto": "As alterações ficam entre X 33280–33535 e Y 32000–32255." }
+          ]
+        },
+        {
+          "titulo": "Fontes verificadas",
+          "tipo": "ajuste",
+          "itens": [
+            { "nome": "Automap", "texto": "A pasta agora possui 576 arquivos .map; nenhum bloco anterior foi removido." },
+            { "nome": "Assets", "texto": "Tibia.dat, Tibia.spr, spawns.ofsp e minimap.ofmm não mudaram desde a v1.7; criaturas, itens e spawns permanecem iguais." }
+          ]
+        }
+      ]
+    },
+    {
       "versao": "v1.7",
       "data": "30 de novembro de 2026",
       "titulo": "Hell Rider, Scarabs e novos spawns de Frost Dragon",
