@@ -39,17 +39,28 @@ def load_json(path: Path, default):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def fingerprint_file(path: Path) -> dict:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return {"arquivo": path.name, "bytes": path.stat().st_size, "sha256": digest.hexdigest()}
+
+
 def fingerprints(assets: Path) -> list[dict]:
-    result = []
-    for path in sorted(p for p in assets.iterdir() if p.is_file()):
-        digest = hashlib.sha256()
-        with path.open("rb") as handle:
-            for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-                digest.update(chunk)
-        result.append(
-            {"arquivo": path.name, "bytes": path.stat().st_size, "sha256": digest.hexdigest()}
-        )
-    return result
+    return [fingerprint_file(path) for path in sorted(p for p in assets.iterdir() if p.is_file())]
+
+
+def executable_metadata(path: Path) -> dict:
+    raw = path.read_bytes()
+    pe_offset = struct.unpack_from("<I", raw, 0x3C)[0]
+    if raw[pe_offset : pe_offset + 4] != b"PE\0\0":
+        raise RuntimeError(f"Executável PE inválido: {path}")
+    timestamp = struct.unpack_from("<I", raw, pe_offset + 8)[0]
+    return {
+        **fingerprint_file(path),
+        "compilado_em_utc": dt.datetime.fromtimestamp(timestamp, dt.timezone.utc).isoformat(),
+    }
 
 
 def read_u16(raw: bytes, offset: int) -> tuple[int, int]:
@@ -356,8 +367,8 @@ def load_client_automap(automap: Path) -> tuple[list[list], dict]:
 
 
 def patch_javascript(html: str) -> str:
-    html = re.sub(r"Tibia Atlas v1\.\d+", "Tibia Atlas v1.8", html)
-    html = re.sub(r"versão 1\.\d+", "versão 1.8", html)
+    html = re.sub(r"Tibia Atlas v1\.\d+", "Tibia Atlas v1.9", html)
+    html = re.sub(r"versão 1\.\d+", "versão 1.9", html)
     html = re.sub(r"let tab='(?:creatures|changes)'", "let tab='changes'", html, count=1)
     replacements = [
         (
@@ -454,6 +465,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--assets", type=Path, required=True)
     parser.add_argument("--automap", type=Path, required=True)
+    parser.add_argument("--client", type=Path, required=True)
     parser.add_argument("--html", type=Path, required=True)
     parser.add_argument("--descriptions", type=Path, required=True)
     parser.add_argument("--quests", type=Path, required=True)
@@ -497,8 +509,12 @@ def main() -> None:
     data["alteracoes"] = load_json(args.changes, {"alteracoes": []}).get("alteracoes", [])
     data["mapas"], data["mapa_fonte"] = load_client_automap(args.automap)
     hashes = fingerprints(args.assets)
+    client = executable_metadata(args.client)
     data["asset_fingerprints"] = hashes
-    data["arquivos"] = [[row["arquivo"], row["bytes"]] for row in hashes]
+    data["cliente"] = client
+    data["arquivos"] = [[row["arquivo"], row["bytes"]] for row in hashes] + [
+        [client["arquivo"], client["bytes"]]
+    ]
 
     encoded = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     html = html[: match.start(2)] + encoded + html[match.end(2) :]
@@ -513,6 +529,7 @@ def main() -> None:
     )
     print(f"Prévias novas: {previews_added}; sprites: {data['sprite_count']}")
     print(f"Assets registrados: {len(hashes)}")
+    print(f"Cliente registrado: {client['arquivo']} ({client['bytes']} bytes, {client['sha256']})")
     print(f"Automap do Tibia.exe: {len(data['mapas'])} blocos, andares {data['mapa_fonte']['andares']}")
 
 
