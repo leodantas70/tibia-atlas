@@ -1,0 +1,16 @@
+{
+  "overrides": [
+    {
+      "npc": "Djinn",
+      "item_id": 3360,
+      "player_sells": 20000,
+      "source": "Notas do update de 01/12/2026"
+    },
+    {
+      "npc": "Djinn",
+      "item_id": 5239,
+      "player_sells": 15000,
+      "source": "Notas do update de 01/12/2026"
+    }
+  ]
+}

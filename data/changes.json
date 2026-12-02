@@ -16,7 +16,7 @@
           "titulo": "Aviso sobre a identificação",
           "tipo": "ajuste",
           "itens": [
-            { "nome": "Informações manuais", "texto": "As mudanças abaixo vieram das notas do update fornecidas e não foram identificadas automaticamente nos Assets ou no Automap. As tabelas do atlas só serão alteradas quando os dados extraídos confirmarem os novos valores." }
+            { "nome": "Informações manuais", "texto": "As mudanças abaixo vieram das notas do update fornecidas e não foram identificadas automaticamente nos Assets ou no Automap. Os preços do Djinn informados nas notas foram aplicados como complementos manuais confirmados; os demais dados continuam aguardando confirmação nos arquivos." }
           ]
         },
         {
@@ -24,7 +24,7 @@
           "tipo": "novo",
           "itens": [
             { "nome": "Tapete mágico", "texto": "Pino, em Edron; Chemar, em Darashia; e Uzon, em Femor Hills agora abrem uma janela de destinos como os capitães de barco." },
-            { "nome": "Djinn · Golden Armor", "texto": "Passou a comprar Golden Armor por 20.000 gold." },
+            { "nome": "Djinn · Golden Armor", "texto": "Passou a comprar Golden Armor por 20.000 gold. Valor aplicado à tabela do NPC como complemento manual confirmado." },
             { "nome": "Gamon e vendedores de móveis", "texto": "A janela de trade agora mostra travesseiros e tapeçarias coloridas." },
             { "nome": "Troco das compras", "texto": "O troco recebido em compras com NPCs agora vai para a gold pouch." },
             { "nome": "Venda em NPC", "texto": "Corrigido o erro de itens insuficientes ao vender um item depois de vender vários." }
@@ -39,7 +39,7 @@
             { "nome": "Exp Scroll da Nightmare", "texto": "O tempo agora conta offline, o look mostra horas e minutos e foi corrigido o login com scroll vencido." },
             { "nome": "Gold Pouch", "texto": "Corrigido o bloqueio por peso ao tentar pegar a pouch do chão." },
             { "nome": "Auto Gold", "texto": "Agora também recolhe moedas de corpses podres." },
-            { "nome": "Djinn · Dragon Slayer", "texto": "Passou a comprar Dragon Slayer por 15.000 gold." }
+            { "nome": "Djinn · Dragon Slayer", "texto": "Passou a comprar Dragon Slayer por 15.000 gold. Valor aplicado à tabela do NPC como complemento manual confirmado." }
           ]
         },
         {

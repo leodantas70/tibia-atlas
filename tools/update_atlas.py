@@ -3,7 +3,8 @@
 
 O HTML atual contém o resultado dos decodificadores binários da v1.1. Este
 sincronizador aplica as regras editoriais, registra hashes de todos os Assets e
-mescla dados que não existem nos arquivos do cliente (peso, proteções e baús).
+mescla dados que não existem nos arquivos do cliente (peso, proteções, baús e
+preços de comércio confirmados).
 """
 
 from __future__ import annotations
@@ -37,6 +38,30 @@ def load_json(path: Path, default):
     if not path.exists():
         return default
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def apply_trade_overrides(data: dict, overrides: list[dict]) -> list[dict]:
+    """Aplica preços confirmados sem alterar outros NPCs ou preços de referência."""
+    npcs = {npc.get("nome", "").casefold(): npc for npc in data.get("npcs", [])}
+    applied = []
+    for override in overrides:
+        npc_name = str(override.get("npc", "")).strip()
+        item_id = int(override["item_id"])
+        npc = npcs.get(npc_name.casefold())
+        if npc is None:
+            raise RuntimeError(f"NPC do complemento não encontrado: {npc_name}")
+
+        trade = npc.setdefault("trade", [])
+        row = next((entry for entry in trade if entry[0] == item_id), None)
+        if row is None:
+            row = [item_id, 0, 0]
+            trade.append(row)
+        if "player_buys" in override:
+            row[1] = int(override["player_buys"])
+        if "player_sells" in override:
+            row[2] = int(override["player_sells"])
+        applied.append(override)
+    return applied
 
 
 def fingerprint_file(path: Path) -> dict:
@@ -493,6 +518,7 @@ def main() -> None:
     parser.add_argument("--descriptions", type=Path, required=True)
     parser.add_argument("--quests", type=Path, required=True)
     parser.add_argument("--changes", type=Path, required=True)
+    parser.add_argument("--trade-overrides", type=Path, required=True)
     args = parser.parse_args()
 
     html = args.html.read_text(encoding="utf-8")
@@ -530,6 +556,8 @@ def main() -> None:
 
     data["quests"] = load_json(args.quests, {"quests": []}).get("quests", [])
     data["alteracoes"] = load_json(args.changes, {"alteracoes": []}).get("alteracoes", [])
+    trade_overrides = load_json(args.trade_overrides, {"overrides": []}).get("overrides", [])
+    applied_trade_overrides = apply_trade_overrides(data, trade_overrides)
     data["mapas"], data["mapa_fonte"] = load_client_automap(args.automap)
     hashes = fingerprints(args.assets)
     data["asset_fingerprints"] = hashes
@@ -543,6 +571,7 @@ def main() -> None:
     print(f"HTML atualizado: {args.html}")
     print(f"Corpos removidos da aba Itens: {removed}")
     print(f"Descrições complementares: {len(descriptions)}; quests confirmadas: {len(data['quests'])}")
+    print(f"Preços de comércio confirmados: {len(applied_trade_overrides)}")
     print(
         f"OFSP: {len(data['criaturas'])} criaturas, "
         f"{len(data['pos'])} posições; DAT: {len(data['objetos'])} objetos"

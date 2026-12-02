@@ -29,6 +29,7 @@ Execute `tools/update-atlas.ps1` depois de qualquer alteração nas pastas `Asse
 - recria o mapa a partir dos arquivos `.map` efetivamente usados pelo `Tibia.exe`, incluindo áreas exploradas localmente;
 - remove corpos (`dead`, `slain`, `remains` e `corpse`) da aba de itens;
 - mescla descrições confirmadas de `data/item_descriptions.json`;
+- reaplica preços de comércio confirmados de `data/trade_overrides.json`;
 - inclui a aba **Quests** somente quando `data/quests.json` contém recompensas confirmadas.
 
 Peso, proteções e conteúdo de baús não estão presentes nos arquivos do cliente analisados. Por isso esses campos devem ser adicionados somente a partir de uma descrição observada no jogo ou de outra fonte confirmada. O arquivo `questnav.ofnv` contém rotas de navegação, não recompensas.
