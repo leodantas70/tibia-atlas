@@ -369,7 +369,7 @@ def patch_javascript(html: str) -> str:
         ),
         (
             "['bosses','Bosses e rotas'],['objects','Objetos DAT']",
-            "['bosses','Bosses e rotas'],...(D.quests?.length?[['quests','Quests']]:[]),['objects','Objetos DAT']",
+            "['bosses','Bosses e rotas'],...(D.quests?.length?[['quests','Quests']]:[])",
         ),
         (
             "if(tab==='bosses'){s.innerHTML=bosses();return}",
@@ -401,7 +401,7 @@ def patch_javascript(html: str) -> str:
         ),
         (
             "function quests(){return `",
-            "function changes(){let updates=D.alteracoes||[];if(!updates.length)return `<div class=\"panel\"><h2>Últimas alterações</h2><p class=\"muted\">Nenhuma alteração registrada.</p></div>`;return `<div class=\"change-page\"><div class=\"change-heading\"><small class=\"eyebrow\">HISTÓRICO DO ATLAS</small><h2>Últimas alterações</h2><p class=\"muted\">Veja o que mudou nos dados do cliente e nos recursos do site.</p></div>${updates.map((u,index)=>`<article class=\"change-release ${index===0?'latest':'older'}\"><div class=\"change-top\"><span class=\"change-version\">${esc(u.versao)}</span><span class=\"change-date\">${esc(u.data)}</span></div><h3>${esc(u.titulo)}</h3><p class=\"muted\">${esc(u.resumo)}</p>${u.destaques?.length?`<div class=\"change-metrics\">${u.destaques.map(d=>`<div class=\"change-metric\"><strong>${esc(d.valor)}</strong><small>${esc(d.rotulo)}</small></div>`).join('')}</div>`:''}${u.grupos?.length?`<div class=\"change-groups\">${u.grupos.map(g=>`<section class=\"change-group\"><div class=\"change-group-head\"><span class=\"change-badge ${esc(g.tipo)}\">${esc(g.tipo)}</span><h3>${esc(g.titulo)}</h3></div><div class=\"change-list\">${g.itens.map(i=>`<div class=\"change-entry\"><strong>${esc(i.nome)}</strong><span>${esc(i.texto)}</span></div>`).join('')}</div></section>`).join('')}</div>`:''}</article>`).join('')}</div>`}\nfunction quests(){return `",
+            "function changes(){let updates=D.alteracoes||[];if(!updates.length)return `<div class=\"panel\"><h2>Últimas alterações</h2><p class=\"muted\">Nenhuma alteração registrada.</p></div>`;return `<div class=\"change-page\"><div class=\"change-heading\"><small class=\"eyebrow\">HISTÓRICO DO ATLAS</small><h2>Últimas alterações</h2><p class=\"muted\">Veja novas áreas, respawns, criaturas, itens e outras mudanças de jogo.</p></div>${updates.map((u,index)=>`<article class=\"change-release ${index===0?'latest':'older'}\"><div class=\"change-top\"><span class=\"change-version\">${esc(u.versao)}</span><span class=\"change-date\">${esc(u.data)}</span></div><h3>${esc(u.titulo)}</h3><p class=\"muted\">${esc(u.resumo)}</p>${u.destaques?.length?`<div class=\"change-metrics\">${u.destaques.map(d=>`<div class=\"change-metric\"><strong>${esc(d.valor)}</strong><small>${esc(d.rotulo)}</small></div>`).join('')}</div>`:''}${u.grupos?.length?`<div class=\"change-groups\">${u.grupos.map(g=>`<section class=\"change-group\"><div class=\"change-group-head\"><span class=\"change-badge ${esc(g.tipo)}\">${esc(g.tipo)}</span><h3>${esc(g.titulo)}</h3></div><div class=\"change-list\">${g.itens.map(i=>`<div class=\"change-entry\"><strong>${esc(i.nome)}</strong><span>${esc(i.texto)}</span></div>`).join('')}</div></section>`).join('')}</div>`:''}</article>`).join('')}</div>`}\nfunction quests(){return `",
         ),
         (
             "let M=null;const chunks=new Map(D.mapas.map",
@@ -439,6 +439,26 @@ def patch_javascript(html: str) -> str:
             "if(tab==='creatures'){a=D.criaturas.filter(c=>match(c.nome)||c.loot.some(l=>match(l.nome)));",
             "if(tab==='creatures'){a=D.criaturas.filter(c=>(creatureFilters.hpMin===''||c.vida>=+creatureFilters.hpMin)&&(creatureFilters.hpMax===''||c.vida<=+creatureFilters.hpMax)&&(creatureFilters.xpMin===''||c.experiencia>=+creatureFilters.xpMin)&&(creatureFilters.xpMax===''||c.experiencia<=+creatureFilters.xpMax)&&(match(c.nome)||c.loot.some(l=>match(l.nome))));",
         ),
+        (
+            ".mapcontrols input[type=checkbox]{width:auto;margin-right:4px}",
+            ".mapcontrols input[type=checkbox]{width:auto;margin-right:4px}.zoom-control{display:flex;align-items:center;gap:8px;padding:0 4px}.zoom-control input[type=range]{width:clamp(130px,18vw,240px);padding:0;border:0;background:transparent;accent-color:var(--gold)}",
+        ),
+        (
+            "<button id=\"zoomIn\" title=\"Aumentar zoom\">+</button><button id=\"zoomOut\" title=\"Diminuir zoom\">−</button><button id=\"fitMap\">Enquadrar</button>",
+            "<button id=\"floorUp\" title=\"Ir para o andar superior\">Subir 1 andar</button><button id=\"floorDown\" title=\"Ir para o andar inferior\">Descer 1 andar</button><label class=\"zoom-control\">Zoom <input id=\"zoomRange\" type=\"range\" min=\"0\" max=\"100\" step=\"1\" aria-label=\"Escala do zoom\"></label><button id=\"fitMap\">Enquadrar</button>",
+        ),
+        (
+            "function queueDraw(){if(raf)return;",
+            "const zoomMin=.035,zoomMax=18,zoomToSlider=s=>Math.round(100*Math.log(s/zoomMin)/Math.log(zoomMax/zoomMin)),sliderToZoom=v=>zoomMin*Math.pow(zoomMax/zoomMin,v/100);function syncMapControls(){if(!M)return;let range=$('#zoomRange'),up=$('#floorUp'),down=$('#floorDown');if(range)range.value=zoomToSlider(M.scale);if(up)up.disabled=M.z<=mapFloors[0];if(down)down.disabled=M.z>=mapFloors[mapFloors.length-1]}function moveFloor(delta){let i=mapFloors.indexOf(M.z);if(i<0)i=0;let next=mapFloors[Math.max(0,Math.min(mapFloors.length-1,i+delta))];if(next===M.z)return;M.z=next;M.selected=null;if($('#mapFloor'))$('#mapFloor').value=next;if($('#floorSelect'))$('#floorSelect').value=next;fit();draw()}function queueDraw(){if(raf)return;",
+        ),
+        (
+            "function draw(){if(!M||!M.canvas.isConnected)return;",
+            "function draw(){syncMapControls();if(!M||!M.canvas.isConnected)return;",
+        ),
+        (
+            "$('#fitMap').onclick=()=>{M.selected=null;fit();draw()};$('#zoomIn').onclick=()=>{M.scale=Math.min(18,M.scale*1.5);draw()};$('#zoomOut').onclick=()=>{M.scale=Math.max(.035,M.scale/1.5);draw()};let drag=null;",
+            "$('#fitMap').onclick=()=>{M.selected=null;fit();draw()};$('#floorUp').onclick=()=>moveFloor(-1);$('#floorDown').onclick=()=>moveFloor(1);$('#zoomRange').oninput=e=>{M.scale=sliderToZoom(+e.target.value);draw()};let drag=null;",
+        ),
     ]
     for old, new in replacements:
         if new in html:
@@ -450,6 +470,18 @@ def patch_javascript(html: str) -> str:
         "Veja o que mudou nos dados do cliente e nos recursos do site.",
         "Veja novas áreas, respawns, criaturas, itens e outras mudanças de jogo.",
     )
+    html = html.replace(
+        ",['objects','Objetos DAT'],['about','Dados técnicos']",
+        "",
+    )
+    html = html.replace(
+        '<details class="section"><summary>Dados técnicos</summary><pre>${esc(JSON.stringify({atributos:i,dat:o},null,2))}</pre></details>',
+        "",
+    )
+    while html.count("function changes(){") > 1:
+        first = html.find("function changes(){")
+        second = html.find("function changes(){", first + 1)
+        html = html[:first] + html[second:]
     return html
 
 

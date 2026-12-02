@@ -15,7 +15,7 @@ Guia interativo e autocontido para consulta dos dados do cliente, na versão 1.9
 - 1.018 itens com atributos (corpos removidos da listagem) e 1.227 preços de referência
 - 152 NPCs e 2.107 registros de comércio
 - bosses, rotas e 16.509 conexões de navegação
-- 5.631 objetos do `Tibia.dat` e 1.412 prévias gráficas
+- 1.412 prévias gráficas de itens e aparências
 
 O site está contido integralmente em `index.html` e não exige servidor de aplicação ou banco de dados.
 
