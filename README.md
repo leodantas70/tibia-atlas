@@ -1,6 +1,6 @@
 # Tibia Atlas
 
-Guia interativo e autocontido para consulta dos dados do cliente, na versão 1.10.
+Guia interativo e autocontido para consulta dos dados do cliente, na versão 1.11.
 
 ## Acessar
 
