@@ -1,6 +1,37 @@
 {
   "alteracoes": [
     {
+      "versao": "v1.10",
+      "data": "2 de dezembro de 2026",
+      "titulo": "Novas áreas no andar 11",
+      "resumo": "O mapa recebeu dois blocos novos no andar 11 e seis áreas exploradas foram atualizadas nos andares 5, 6 e 7.",
+      "destaques": [
+        { "valor": "578", "rotulo": "blocos do mapa" },
+        { "valor": "+2", "rotulo": "blocos novos" },
+        { "valor": "6", "rotulo": "blocos atualizados" },
+        { "valor": "4", "rotulo": "andares envolvidos" }
+      ],
+      "grupos": [
+        {
+          "titulo": "Nova área subterrânea",
+          "tipo": "novo",
+          "itens": [
+            { "nome": "Bloco 129, 122, andar 11", "texto": "Nova área entre X 33024–33279 e Y 31232–31487." },
+            { "nome": "Bloco 130, 122, andar 11", "texto": "Continuação da nova área entre X 33280–33535 e Y 31232–31487." }
+          ]
+        },
+        {
+          "titulo": "Áreas exploradas atualizadas",
+          "tipo": "mapa",
+          "itens": [
+            { "nome": "Bloco 128, 127", "texto": "Conteúdo atualizado nos andares 5, 6 e 7, entre X 32768–33023 e Y 32512–32767." },
+            { "nome": "Bloco 129, 123", "texto": "Conteúdo atualizado no andar 7, entre X 33024–33279 e Y 31488–31743." },
+            { "nome": "Bloco 129, 124", "texto": "Conteúdo atualizado nos andares 6 e 7, entre X 33024–33279 e Y 31744–31999." }
+          ]
+        }
+      ]
+    },
+    {
       "versao": "v1.8",
       "data": "30 de novembro de 2026",
       "titulo": "Novas áreas exploradas no Automap",
