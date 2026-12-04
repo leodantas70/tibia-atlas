@@ -40,6 +40,100 @@ def load_json(path: Path, default):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def load_item_stats(path: Path) -> tuple[list[dict], dict]:
+    """Decodifica atributos e nomes de itens do arquivo OFIS v3."""
+    raw = path.read_bytes()
+    if raw[:4] != b"OFIS" or raw[4] != 3:
+        raise RuntimeError(f"Cabeçalho OFIS inválido em {path}")
+    count = struct.unpack_from("<H", raw, 5)[0]
+    offset = 7
+    items = []
+    for _ in range(count):
+        record_offset = offset
+        item_id, item_type, level, attack, defense, armor, flags, extra = struct.unpack_from(
+            "<HBBHHHHB", raw, offset
+        )
+        offset += 13
+        name_length = raw[offset]
+        offset += 1
+        name = raw[offset : offset + name_length].decode("latin-1")
+        offset += name_length
+        items.append(
+            {
+                "id": item_id,
+                "nome": name,
+                "tipo": item_type,
+                "categoria_nivel": level,
+                "ataque": attack,
+                "defesa": defense,
+                "armadura": armor,
+                "flags": flags,
+                "extra": extra,
+                "offset": record_offset,
+            }
+        )
+    if offset != len(raw):
+        raise RuntimeError(f"OFIS terminou em {offset}, mas possui {len(raw)} bytes")
+    return items, {"versao_cabecalho": raw[4], "itens": count}
+
+
+def load_item_prices(path: Path) -> tuple[list[list], dict]:
+    """Decodifica preços de referência e nomes simplificados do OFIP v1."""
+    raw = path.read_bytes()
+    if raw[:4] != b"OFIP" or raw[4] != 1:
+        raise RuntimeError(f"Cabeçalho OFIP inválido em {path}")
+    count = struct.unpack_from("<I", raw, 5)[0]
+    offset = 9
+    prices = []
+    for _ in range(count):
+        item_id, price = struct.unpack_from("<HI", raw, offset)
+        offset += 6
+        name_length = raw[offset]
+        offset += 1
+        name = raw[offset : offset + name_length].decode("latin-1")
+        offset += name_length
+        prices.append([item_id, name, price])
+    if offset != len(raw):
+        raise RuntimeError(f"OFIP terminou em {offset}, mas possui {len(raw)} bytes")
+    return prices, {"versao_cabecalho": raw[4], "precos": count}
+
+
+def load_npc_trades(path: Path) -> tuple[list[dict], dict]:
+    """Decodifica NPCs, posições e ofertas do OFNT v1."""
+    raw = path.read_bytes()
+    if raw[:4] != b"OFNT" or raw[4] != 1:
+        raise RuntimeError(f"Cabeçalho OFNT inválido em {path}")
+    npc_count = struct.unpack_from("<H", raw, 5)[0]
+    offset = 7
+    npcs = []
+    for _ in range(npc_count):
+        name_length = raw[offset]
+        offset += 1
+        name = raw[offset : offset + name_length].decode("latin-1")
+        offset += name_length
+        x, y = struct.unpack_from("<HH", raw, offset)
+        z = raw[offset + 4]
+        offset += 5
+        npcs.append({"nome": name, "x": x, "y": y, "z": z, "trade": []})
+
+    trade_count = struct.unpack_from("<I", raw, offset)[0]
+    offset += 4
+    for _ in range(trade_count):
+        packed_item, buy, sell = struct.unpack_from("<III", raw, offset)
+        offset += 12
+        npc_index, item_id = packed_item >> 16, packed_item & 0xFFFF
+        if npc_index >= len(npcs):
+            raise RuntimeError(f"OFNT referencia NPC inexistente: {npc_index}")
+        npcs[npc_index]["trade"].append([item_id, buy, sell])
+    if offset != len(raw):
+        raise RuntimeError(f"OFNT terminou em {offset}, mas possui {len(raw)} bytes")
+    return npcs, {
+        "versao_cabecalho": raw[4],
+        "npcs": npc_count,
+        "ofertas": trade_count,
+    }
+
+
 def apply_trade_overrides(data: dict, overrides: list[dict]) -> list[dict]:
     """Aplica preços confirmados sem alterar outros NPCs ou preços de referência."""
     npcs = {npc.get("nome", "").casefold(): npc for npc in data.get("npcs", [])}
@@ -380,8 +474,8 @@ def load_client_automap(automap: Path) -> tuple[list[list], dict]:
 
 
 def patch_javascript(html: str) -> str:
-    html = re.sub(r"Tibia Atlas v1\.\d+", "Tibia Atlas v1.11", html)
-    html = re.sub(r"versão 1\.\d+", "versão 1.11", html)
+    html = re.sub(r"Tibia Atlas v1\.\d+", "Tibia Atlas v1.12", html)
+    html = re.sub(r"versão 1\.\d+", "versão 1.12", html)
     html = re.sub(r"let tab='(?:creatures|changes)'", "let tab='changes'", html, count=1)
     replacements = [
         (
@@ -530,11 +624,17 @@ def main() -> None:
     data["criaturas"], data["pos"], spawn_metadata = load_spawns(
         args.assets / "spawns.ofsp", data.get("criaturas", [])
     )
+    data["itens"], item_stats_metadata = load_item_stats(args.assets / "itemstats.ofis")
+    data["precos"], item_price_metadata = load_item_prices(args.assets / "itemprices.ofip")
+    data["npcs"], npc_trade_metadata = load_npc_trades(args.assets / "npctrade.ofnt")
     objects, dat_metadata = load_dat(args.assets / "Tibia.dat", data.get("objetos", []))
     previews_added = add_missing_previews(data, objects, args.assets / "Tibia.spr")
     data["objetos"] = objects
     data.setdefault("metadados", {})["spawns.ofsp"] = spawn_metadata
     data["metadados"]["Tibia.dat"] = dat_metadata
+    data["metadados"]["itemstats.ofis"] = item_stats_metadata
+    data["metadados"]["itemprices.ofip"] = item_price_metadata
+    data["metadados"]["npctrade.ofnt"] = npc_trade_metadata
     spr_raw = (args.assets / "Tibia.spr").read_bytes()
     data["sprite_count"] = struct.unpack_from("<H", spr_raw, 4)[0]
 
@@ -575,6 +675,10 @@ def main() -> None:
     print(
         f"OFSP: {len(data['criaturas'])} criaturas, "
         f"{len(data['pos'])} posições; DAT: {len(data['objetos'])} objetos"
+    )
+    print(
+        f"OFIS: {len(data['itens'])} itens sem corpos; OFIP: {len(data['precos'])} preços; "
+        f"OFNT: {len(data['npcs'])} NPCs, {sum(len(npc['trade']) for npc in data['npcs'])} ofertas"
     )
     print(f"Prévias novas: {previews_added}; sprites: {data['sprite_count']}")
     print(f"Assets registrados: {len(hashes)}")

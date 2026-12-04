@@ -1,6 +1,53 @@
 {
   "alteracoes": [
     {
+      "versao": "v1.12",
+      "data": "3 de dezembro de 2026 · horário de Brasília",
+      "titulo": "Novos itens, comércio e área subterrânea",
+      "resumo": "Os arquivos do jogo confirmam novos itens decorativos e acessórios, expansão do comércio de NPCs, três blocos adicionais de mapa e ajustes em duas criaturas.",
+      "destaques": [
+        { "valor": "50", "rotulo": "novos itens nomeados" },
+        { "valor": "+250", "rotulo": "ofertas de NPC" },
+        { "valor": "+3", "rotulo": "blocos de mapa" },
+        { "valor": "2", "rotulo": "criaturas ajustadas" }
+      ],
+      "grupos": [
+        {
+          "titulo": "Itens novos",
+          "tipo": "novo",
+          "itens": [
+            { "nome": "Decorações festivas", "texto": "Foram identificados mesas, lareiras, árvores, cadeiras de balanço, trenós e pilhas de presentes festivos." },
+            { "nome": "Dolls e decoração", "texto": "Entraram novos dolls, craft anvils, pets decorativos, fonte, vasos e outros objetos de casa." },
+            { "nome": "Acessórios especiais", "texto": "Foram identificados Mana Leech Amulet, Charged Mana Leech Amulet, Ring of Life Leech, Ring of Critical Strike e Ring of Mana Leech." },
+            { "nome": "Outros itens", "texto": "A lista também recebeu Wand of Dimensions, Festive Sack of Presents, Repair Kit for Boats, Task Book e Cookbook." }
+          ]
+        },
+        {
+          "titulo": "NPCs e comércio",
+          "tipo": "ajuste",
+          "itens": [
+            { "nome": "Djinn", "texto": "Os arquivos agora confirmam Golden Armor por 20.000 gp, Dragon Slayer por 15.000 gp e mais sete joias e amuletos na lista de compra." },
+            { "nome": "Vendedores de móveis", "texto": "Eddy, Edvard, Feizuhl, Gamon, Hofech, Iwar, Nydala, Ukea, Velvet, Vera e Yoem receberam 22 travesseiros e tapeçarias coloridas cada." }
+          ]
+        },
+        {
+          "titulo": "Criaturas",
+          "tipo": "ajuste",
+          "itens": [
+            { "nome": "Hellraiser", "texto": "A vida passou de 36.000 para 45.000 e o loot recebeu quatro acessórios de leech/critical, cada um com chance estimada de 2%." },
+            { "nome": "Dwarf General", "texto": "As chances estimadas de Warlord Sword, Great Axe e Thunder Hammer caíram de 1% para 0,4%." }
+          ]
+        },
+        {
+          "titulo": "Mapa",
+          "tipo": "mapa",
+          "itens": [
+            { "nome": "Nova área subterrânea", "texto": "O Automap ganhou três blocos nas coordenadas 33024–33279 / 32000–32255, nos andares 13, 14 e 15." }
+          ]
+        }
+      ]
+    },
+    {
       "versao": "v1.11",
       "data": "1º de dezembro de 2026 · horário de Brasília",
       "titulo": "Notas do update de 01/12",

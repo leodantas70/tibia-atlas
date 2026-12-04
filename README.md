@@ -1,6 +1,6 @@
 # Tibia Atlas
 
-Guia interativo e autocontido para consulta dos dados do cliente, na versão 1.11.
+Guia interativo e autocontido para consulta dos dados do cliente, na versão 1.12.
 
 ## Acessar
 
@@ -11,11 +11,11 @@ Guia interativo e autocontido para consulta dos dados do cliente, na versão 1.1
 - página inicial de últimas alterações, com histórico organizado por versão e categoria
 - 166 criaturas e 24.423 registros de spawn
 - filtros de criaturas por HP e experiência mínimos/máximos
-- mapa interativo com 578 blocos dos andares 0–18
-- 1.018 itens com atributos (corpos removidos da listagem) e 1.227 preços de referência
-- 152 NPCs e 2.107 registros de comércio
+- mapa interativo com 581 blocos dos andares 0–18
+- 1.068 itens com atributos (corpos removidos da listagem) e 1.227 preços de referência
+- 152 NPCs e 2.357 registros de comércio
 - bosses, rotas e 16.509 conexões de navegação
-- 1.412 prévias gráficas de itens e aparências
+- 1.467 prévias gráficas de itens e aparências
 
 O site está contido integralmente em `index.html` e não exige servidor de aplicação ou banco de dados.
 
@@ -25,6 +25,7 @@ Execute `tools/update-atlas.ps1` depois de qualquer alteração nas pastas `Asse
 
 - registra tamanho e SHA-256 de todos os arquivos usados;
 - reextrai criaturas, HP, experiência, loot e posições de `spawns.ofsp`;
+- reextrai atributos de `itemstats.ofis`, preços de `itemprices.ofip` e comércio de `npctrade.ofnt`;
 - reextrai objetos de `Tibia.dat`, a contagem de sprites e prévias gráficas novas;
 - recria o mapa a partir dos arquivos `.map` efetivamente usados pelo `Tibia.exe`, incluindo áreas exploradas localmente;
 - remove corpos (`dead`, `slain`, `remains` e `corpse`) da aba de itens;
