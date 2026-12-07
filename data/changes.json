@@ -1,6 +1,43 @@
 {
   "alteracoes": [
     {
+      "versao": "v1.13",
+      "data": "6 de dezembro de 2026 · horário de Brasília",
+      "titulo": "Pannier Backpack e ajustes de criaturas",
+      "resumo": "Os arquivos do jogo confirmam um item novo, mudanças de vida e loot em duas criaturas e novos pontos de respawn no andar 8.",
+      "destaques": [
+        { "valor": "+1", "rotulo": "item novo" },
+        { "valor": "+14", "rotulo": "spawns de Dwarf Lieutenant" },
+        { "valor": "21.000", "rotulo": "HP do Dwarf General" },
+        { "valor": "0,8%", "rotulo": "drops especiais do Hellraiser" }
+      ],
+      "grupos": [
+        {
+          "titulo": "Item novo",
+          "tipo": "novo",
+          "itens": [
+            { "nome": "Pannier Backpack #5424", "texto": "Nova mochila identificada no arquivo de itens, com sprite próprio adicionado ao atlas." }
+          ]
+        },
+        {
+          "titulo": "Criaturas",
+          "tipo": "ajuste",
+          "itens": [
+            { "nome": "Dwarf General", "texto": "A vida passou de 18.000 para 21.000; experiência e loot permaneceram iguais." },
+            { "nome": "Hellraiser", "texto": "Mana Leech Amulet, Ring of Life Leech, Ring of Critical Strike e Ring of Mana Leech passaram de 2% para 0,8% de chance estimada cada." }
+          ]
+        },
+        {
+          "titulo": "Respawns",
+          "tipo": "mapa",
+          "itens": [
+            { "nome": "Dwarf Lieutenant", "texto": "Foram adicionados 14 pontos no andar 8, entre as coordenadas 33294–33374 / 32032–32135." },
+            { "nome": "Pillar", "texto": "Três registros foram removidos no andar 14, nas coordenadas 33454 / 32004–32006." }
+          ]
+        }
+      ]
+    },
+    {
       "versao": "v1.12",
       "data": "3 de dezembro de 2026 · horário de Brasília",
       "titulo": "Novos itens, comércio e área subterrânea",
