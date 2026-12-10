@@ -1,4 +1,18 @@
 {
-  "quests": [],
+  "quests": [
+    {
+      "nome": "Missão global de Thorgar",
+      "coordenada": [32924, 31772, 9],
+      "recompensas": [
+        {
+          "id": 5424,
+          "nome": "Pannier Backpack",
+          "quantidade": "5% de chance"
+        }
+      ],
+      "notas": "Fale com Thorgar na Orc Fortress e derrote 300 orcs na região. O progresso é compartilhado por todos os jogadores. Ao completar a tarefa, o Orc Bosslord aparece e entra no Boss Cooldown global de 4 horas. O arquivo de spawns agora confirma o boss em 32925, 31772, 6. A Pannier Backpack possui 32 espaços e pode cair do boss com 5% de chance. O ! amarelo indica missão disponível e fica cinza durante o andamento. A posição marcada para Thorgar é aproximada dentro do bloco confirmado pelo jogador.",
+      "fonte": "Capturas no jogo fornecidas pelo jogador e notícia oficial do Old FasterOT de 06/12/2026."
+    }
+  ],
   "observacao": "questnav.ofnv contém navegação, não os itens dos baús. Adicione somente recompensas confirmadas."
 }

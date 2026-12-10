@@ -1,0 +1,14 @@
+{
+  "npcs": [
+    {
+      "nome": "Thorgar",
+      "x": 32924,
+      "y": 31772,
+      "z": 9,
+      "trade": [],
+      "posicao_aproximada": true,
+      "descricao": "NPC da missão global da Orc Fortress. Fale com ele para participar da tarefa coletiva de derrotar 300 orcs na região.",
+      "fonte": "Captura no jogo fornecida pelo jogador; X/Y calculados pelo centro da captura da superfície e Z 9 confirmado pelo jogador."
+    }
+  ]
+}

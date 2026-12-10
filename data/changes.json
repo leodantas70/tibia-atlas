@@ -1,6 +1,139 @@
 {
   "alteracoes": [
     {
+      "versao": "v1.16",
+      "data": "9 de dezembro de 2026 · horário de Brasília",
+      "titulo": "Nova hunt de minotauros e loot da Hydra",
+      "resumo": "Os respawns atualizados confirmam seis novas criaturas de minotauro, 124 posições de caça nos andares 6 e 7 e a Hydra Head no loot da Hydra.",
+      "destaques": [
+        { "valor": "+6", "rotulo": "criaturas" },
+        { "valor": "+124", "rotulo": "respawns" },
+        { "valor": "20.000", "rotulo": "maior HP e XP" },
+        { "valor": "10,8%", "rotulo": "Hydra Head" }
+      ],
+      "grupos": [
+        {
+          "titulo": "Novos minotauros",
+          "tipo": "novo",
+          "itens": [
+            { "nome": "Minotaur Slasher", "texto": "9.500 HP e 9.500 XP, com 37 posições. Pode dropar Mino Shield, Moohtant Cudgel e Cowtana, cada um com chance estimada de 0,2%." },
+            { "nome": "Minotaur Berserker", "texto": "14.000 HP e 14.000 XP, com 24 posições. Pode dropar Mino Shield, Mino Lance, Cowtana e Charging Bull Boots, cada um com chance estimada de 0,2%." },
+            { "nome": "Minotaur Hunter", "texto": "7.500 HP e 7.500 XP, com 18 posições. Pode dropar Minotaur Hide Harness com chance estimada de 0,2%." },
+            { "nome": "Minotaur Warlock", "texto": "8.500 HP e 8.500 XP, com 15 posições. Pode dropar Shamanic Hood com chance estimada de 0,2%." },
+            { "nome": "Minotaur Behemoth", "texto": "20.000 HP e 20.000 XP, com 13 posições. Pode dropar Mooh'tah Plate, Execowtioner Axe e Charging Bull Boots, cada um com chance estimada de 0,2%." },
+            { "nome": "Minotaur Spearman", "texto": "8.000 HP e 8.000 XP, com 17 posições. Seu loot confirmado inclui Minotaur Leather, Minotaur Horn e Cowbell." }
+          ]
+        },
+        {
+          "titulo": "Loot confirmado",
+          "tipo": "ajuste",
+          "itens": [
+            { "nome": "Materiais de minotauro", "texto": "As novas criaturas confirmam fontes para Minotaur Leather, Minotaur Horn, Bull Fang, Moohtant Horn, Warlock Talisman, Mooh'tah Shell, Great Minotaur Fang e Cowbell, com chances estimadas entre 2% e 15%." },
+            { "nome": "Hydra", "texto": "Hydra Head foi adicionada ao loot com chance estimada de 10,8%. Vida, experiência e os demais itens permaneceram iguais." }
+          ]
+        },
+        {
+          "titulo": "Região de caça",
+          "tipo": "mapa",
+          "itens": [
+            { "nome": "Nova hunt", "texto": "Os 124 respawns ficam entre X 32493–32748 e Y 32317–32534, distribuídos pelos andares 6 e 7." },
+            { "nome": "Distribuição", "texto": "São 37 Slashers, 24 Berserkers, 18 Hunters, 17 Spearmen, 15 Warlocks e 13 Behemoths. Nenhum respawn anterior foi removido." }
+          ]
+        }
+      ]
+    },
+    {
+      "versao": "v1.15",
+      "data": "9 de dezembro de 2026 · horário de Brasília",
+      "titulo": "Orc Bosslord, Mhorak e equipamentos de minotauro",
+      "resumo": "Os Assets de 09/12 confirmam um boss com spawn e loot completos, um novo NPC comercial, 41 itens nomeados, novos objetos gráficos e ajustes em duas criaturas.",
+      "destaques": [
+        { "valor": "+41", "rotulo": "itens nomeados" },
+        { "valor": "+1", "rotulo": "boss com spawn" },
+        { "valor": "+39", "rotulo": "ofertas de NPC" },
+        { "valor": "12", "rotulo": "blocos de mapa atualizados" }
+      ],
+      "grupos": [
+        {
+          "titulo": "Bosses e criaturas",
+          "tipo": "novo",
+          "itens": [
+            { "nome": "Orc Bosslord", "texto": "Adicionado com 4.000 HP, 3.000 XP e spawn em 32925, 31772, 6. O loot possui 10 registros, incluindo Pannier Backpack com chance estimada de 5%." },
+            { "nome": "Daemon", "texto": "A vida caiu de 12.000 para 10.800. Experiência e loot permaneceram iguais nos arquivos." },
+            { "nome": "Hellraiser", "texto": "Mana Leech Amulet e os anéis de life leech, critical strike e mana leech caíram de 0,8% para 0,4% de chance estimada cada." }
+          ]
+        },
+        {
+          "titulo": "Novos equipamentos e materiais",
+          "tipo": "novo",
+          "itens": [
+            { "nome": "Conjunto de minotauro", "texto": "Mooh'tah Plate (Arm 16), Mino Shield (Def 36), Minotaur Hide Harness (Arm 12), Shamanic Hood (Arm 4) e Charging Bull Boots (Arm 2)." },
+            { "nome": "Armas de minotauro", "texto": "Execowtioner Axe (Atk 50/Def 24), Mino Lance (Atk 42/Def 20), Moohtant Cudgel (Atk 47/Def 28) e Cowtana (Atk 42/Def 22)." },
+            { "nome": "Materiais", "texto": "Foram nomeados Minotaur Leather, Minotaur Horn, Bull Fang, Moohtant Horn, Warlock Talisman, Mooh'tah Shell, Great Minotaur Fang e Cowbell." },
+            { "nome": "Outros itens", "texto": "Entraram itens de hydra, naga e Timira, além de Red Legs, Dark Mage Hat, Dark Mage Robe, Dark Mage Legs, Dark Spellbook e Rebel Token." },
+            { "nome": "Decorações", "texto": "Oito registros antes sem nome passaram a aparecer como decoration. A função específica de cada um não está descrita nos arquivos." }
+          ]
+        },
+        {
+          "titulo": "NPC e comércio",
+          "tipo": "ajuste",
+          "itens": [
+            { "nome": "Mhorak", "texto": "Novo NPC em 32490, 32385, 7, com 39 ofertas de compra. Ele recebe equipamentos clássicos e os novos equipamentos e materiais de minotauro." },
+            { "nome": "Maiores valores novos", "texto": "Mooh'tah Plate: 12.000 gp; Execowtioner Axe: 9.000 gp; Moohtant Cudgel: 8.000 gp; Cowtana: 5.500 gp; Mino Lance: 4.500 gp." }
+          ]
+        },
+        {
+          "titulo": "Mapa e gráficos",
+          "tipo": "mapa",
+          "itens": [
+            { "nome": "Automap", "texto": "Doze blocos existentes receberam conteúdo atualizado nos andares 6, 7, 8 e 10; nenhum bloco foi adicionado ou removido." },
+            { "nome": "Tibia.dat e Tibia.spr", "texto": "Foram adicionados 51 objetos de item, 14 aparências e 1.563 sprites. O Atlas gerou 51 novas prévias gráficas." }
+          ]
+        },
+        {
+          "titulo": "Alterações anunciadas pelo servidor",
+          "tipo": "ajuste",
+          "itens": [
+            { "nome": "Reward bag", "texto": "A nota oficial de 08/12 informa reward bag individual para Hellraiser e Orc Bosslord no baú Rewards do depot." },
+            { "nome": "Combate dos bosses", "texto": "Também foram anunciados 30% menos dano no Hellraiser, proteção durante a fase de vida escondida e 10% menos dano no Daemon; essas regras não aparecem diretamente nos Assets analisados." },
+            { "nome": "Thorgar e Task Book", "texto": "A missão recebeu nova mensagem ao aceitar e perdeu o aviso global de aparição do boss. O Task Book libera aceitar e cancelar tasks à distância por 30 minutos." },
+            { "nome": "Rodízio PVP / NO-PVP", "texto": "O servidor passou a alternar o tipo de mundo a cada server save, dia sim e dia não. Essa regra também não é inferível pelos arquivos do Atlas." }
+          ]
+        }
+      ]
+    },
+    {
+      "versao": "v1.14",
+      "data": "6 de dezembro de 2026 · horário de Brasília",
+      "titulo": "Thorgar e missão global da Orc Fortress",
+      "resumo": "O novo NPC e sua missão global foram documentados com localização aproximada, objetivo, boss, cooldown e recompensa confirmada.",
+      "destaques": [
+        { "valor": "+1", "rotulo": "NPC confirmado" },
+        { "valor": "300", "rotulo": "orcs na tarefa global" },
+        { "valor": "4 h", "rotulo": "cooldown global" },
+        { "valor": "5%", "rotulo": "Pannier Backpack" }
+      ],
+      "grupos": [
+        {
+          "titulo": "NPC e localização",
+          "tipo": "mapa",
+          "itens": [
+            { "nome": "Thorgar", "texto": "Encontrado na Orc Fortress. O Atlas marca a posição aproximada 32924, 31772, 9, calculada pelo centro da captura enviada e pelo andar confirmado no jogo." },
+            { "nome": "Indicador da missão", "texto": "O ! amarelo aparece quando a missão está disponível e muda para cinza enquanto ela está em andamento." }
+          ]
+        },
+        {
+          "titulo": "Missão global",
+          "tipo": "novo",
+          "itens": [
+            { "nome": "Objetivo coletivo", "texto": "Fale com Thorgar e derrote 300 orcs na região. O progresso vale para todos os jogadores." },
+            { "nome": "Orc Bosslord", "texto": "Surge quando a tarefa é concluída e entra no Boss Cooldown com cooldown global de 4 horas." },
+            { "nome": "Pannier Backpack", "texto": "Mochila de 32 espaços com 5% de chance de drop do Orc Bosslord." }
+          ]
+        }
+      ]
+    },
+    {
       "versao": "v1.13",
       "data": "6 de dezembro de 2026 · horário de Brasília",
       "titulo": "Pannier Backpack e ajustes de criaturas",

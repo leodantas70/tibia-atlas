@@ -158,6 +158,36 @@ def apply_trade_overrides(data: dict, overrides: list[dict]) -> list[dict]:
     return applied
 
 
+def merge_manual_npcs(data: dict, additions: list[dict]) -> list[dict]:
+    """Mescla NPCs confirmados que não aparecem no arquivo de comércio."""
+    npcs = data.setdefault("npcs", [])
+    by_name = {npc.get("nome", "").casefold(): npc for npc in npcs}
+    applied = []
+    for addition in additions:
+        name = str(addition.get("nome", "")).strip()
+        if not name:
+            raise RuntimeError("NPC manual sem nome")
+        npc = by_name.get(name.casefold())
+        if npc is None:
+            npc = {
+                "nome": name,
+                "x": int(addition["x"]),
+                "y": int(addition["y"]),
+                "z": int(addition["z"]),
+                "trade": [],
+            }
+            npcs.append(npc)
+            by_name[name.casefold()] = npc
+        for field in ("x", "y", "z"):
+            npc[field] = int(addition[field])
+        for field in ("descricao", "fonte", "posicao_aproximada"):
+            if field in addition:
+                npc[field] = addition[field]
+        npc.setdefault("trade", [])
+        applied.append(npc)
+    return applied
+
+
 def fingerprint_file(path: Path) -> dict:
     digest = hashlib.sha256()
     with path.open("rb") as handle:
@@ -474,8 +504,8 @@ def load_client_automap(automap: Path) -> tuple[list[list], dict]:
 
 
 def patch_javascript(html: str) -> str:
-    html = re.sub(r"Tibia Atlas v1\.\d+", "Tibia Atlas v1.13", html)
-    html = re.sub(r"versão 1\.\d+", "versão 1.13", html)
+    html = re.sub(r"Tibia Atlas v1\.\d+", "Tibia Atlas v1.16", html)
+    html = re.sub(r"versão 1\.\d+", "versão 1.16", html)
     html = re.sub(r"let tab='(?:creatures|changes)'", "let tab='changes'", html, count=1)
     replacements = [
         (
@@ -501,6 +531,10 @@ def patch_javascript(html: str) -> str:
         (
             "<div class=\"numbers\">${metric('Ataque',i.ataque??'—')}${metric('Defesa',i.defesa??'—')}${metric('Armadura',i.armadura??'—')}${metric('Preço de ref.',prices.has(id)?fmt(prices.get(id))+' gp':'—')}</div><h3>NPCs",
             "<div class=\"numbers\">${metric('Ataque',i.ataque??'—')}${metric('Defesa',i.defesa??'—')}${metric('Armadura',i.armadura??'—')}${metric('Preço de ref.',prices.has(id)?fmt(prices.get(id))+' gp':'—')}</div><h3>Descrição</h3><pre>${esc(itemDescription(id,i))}</pre>${i.descricao_fonte?`<p class=\"muted\">Complemento: ${esc(i.descricao_fonte)}</p>`:''}<h3>NPCs",
+        ),
+        (
+            "}else if(tab==='npcs'){let n=D.npcs[sel];if(!n)return;el.innerHTML=`<h2>${esc(n.nome)}</h2><p>${n.x}, ${n.y}, ${n.z} · ${n.trade.length} ofertas ${mapLink(n.x,n.y,n.z)}</p><h3>Comércio</h3>",
+            "}else if(tab==='npcs'){let n=D.npcs[sel];if(!n)return;el.innerHTML=`<h2>${esc(n.nome)}</h2><p>${n.x}, ${n.y}, ${n.z}${n.posicao_aproximada?' · posição aproximada':''} · ${n.trade.length} ofertas ${mapLink(n.x,n.y,n.z)}</p>${n.descricao?`<p>${esc(n.descricao)}</p>`:''}${n.fonte?`<p class=\"muted\">Fonte: ${esc(n.fonte)}</p>`:''}<h3>Comércio</h3>",
         ),
         (
             "function bosses(){return `",
@@ -611,6 +645,7 @@ def main() -> None:
     parser.add_argument("--html", type=Path, required=True)
     parser.add_argument("--descriptions", type=Path, required=True)
     parser.add_argument("--quests", type=Path, required=True)
+    parser.add_argument("--manual-npcs", type=Path, required=True)
     parser.add_argument("--changes", type=Path, required=True)
     parser.add_argument("--trade-overrides", type=Path, required=True)
     args = parser.parse_args()
@@ -627,6 +662,10 @@ def main() -> None:
     data["itens"], item_stats_metadata = load_item_stats(args.assets / "itemstats.ofis")
     data["precos"], item_price_metadata = load_item_prices(args.assets / "itemprices.ofip")
     data["npcs"], npc_trade_metadata = load_npc_trades(args.assets / "npctrade.ofnt")
+    manual_npcs = load_json(args.manual_npcs, {"npcs": []}).get("npcs", [])
+    applied_manual_npcs = merge_manual_npcs(data, manual_npcs)
+    npc_trade_metadata["npcs_manuais"] = len(applied_manual_npcs)
+    npc_trade_metadata["npcs_total"] = len(data["npcs"])
     objects, dat_metadata = load_dat(args.assets / "Tibia.dat", data.get("objetos", []))
     previews_added = add_missing_previews(data, objects, args.assets / "Tibia.spr")
     data["objetos"] = objects
@@ -672,13 +711,15 @@ def main() -> None:
     print(f"Corpos removidos da aba Itens: {removed}")
     print(f"Descrições complementares: {len(descriptions)}; quests confirmadas: {len(data['quests'])}")
     print(f"Preços de comércio confirmados: {len(applied_trade_overrides)}")
+    print(f"NPCs manuais confirmados: {len(applied_manual_npcs)}")
     print(
         f"OFSP: {len(data['criaturas'])} criaturas, "
         f"{len(data['pos'])} posições; DAT: {len(data['objetos'])} objetos"
     )
     print(
         f"OFIS: {len(data['itens'])} itens sem corpos; OFIP: {len(data['precos'])} preços; "
-        f"OFNT: {len(data['npcs'])} NPCs, {sum(len(npc['trade']) for npc in data['npcs'])} ofertas"
+        f"OFNT + complementos: {len(data['npcs'])} NPCs, "
+        f"{sum(len(npc['trade']) for npc in data['npcs'])} ofertas"
     )
     print(f"Prévias novas: {previews_added}; sprites: {data['sprite_count']}")
     print(f"Assets registrados: {len(hashes)}")

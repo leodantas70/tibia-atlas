@@ -12,6 +12,7 @@ $python = Get-Command python -ErrorAction Stop
     --html $Html `
     --descriptions (Join-Path $PSScriptRoot '..\data\item_descriptions.json') `
     --quests (Join-Path $PSScriptRoot '..\data\quests.json') `
+    --manual-npcs (Join-Path $PSScriptRoot '..\data\manual_npcs.json') `
     --changes (Join-Path $PSScriptRoot '..\data\changes.json') `
     --trade-overrides (Join-Path $PSScriptRoot '..\data\trade_overrides.json')
 
